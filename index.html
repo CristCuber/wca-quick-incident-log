@@ -207,6 +207,7 @@ const T={"h1":["บันทึก incident","Incident log"],
 "s2":["บันทึกในบัญชีแล้ว","Saved to your account"],
 "s3":["ยังไม่ได้บันทึกถาวร คัดลอกรายงานเก็บไว้ก่อน","Not saved permanently, copy the report to keep it"],
 "s4":["เก็บในเบราว์เซอร์นี้เท่านั้น","Kept in this browser only"],
+"soff":["ใช้ออฟไลน์ได้","Works offline"],
 "s5":["อยู่ในเครื่องแล้ว รอซิงก์","On this device, waiting to sync"],
 "s6":["กำลังเชื่อมต่อ…","Connecting…"],
 "all":["ทั้งหมด","All"],
@@ -334,7 +335,7 @@ const PT={1:'timer',2:'dist',3:'judge'};
 const uidgen=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const KEY='wca-incident-log';
 const fresh=()=>({uid:null,items:{},dirty:{},cur:'',draft:null,opt:{name:true,link:true,time:false}});
-let L=fresh(),lsOK=true,d=blank(),flt='all',R=[],RT={},col=null,phase='wait',busy=false,rev=0,undo=null,tt,cmode='',retry;
+let L=fresh(),lsOK=true,d=blank(),flt='all',R=[],RT={},col=null,phase='wait',busy=false,rev=0,undo=null,tt,cmode='',retry,offl=false;
 const pushed={};
 const load=k=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&v.items?{...fresh(),...v,opt:{...fresh().opt,...v.opt}}:null}catch{return null}};
 const keep=()=>{L.draft=d;try{localStorage.setItem(KEY,JSON.stringify(L));lsOK=true}catch{lsOK=false}};
@@ -366,7 +367,7 @@ async function flush(){
 }
 function status(){
   const n=Object.keys(L.dirty).length;
-  $('sync').textContent=phase==='full'?tr('s1'):phase==='ok'&&!n?tr('s2'):!lsOK?tr('s3'):phase==='local'?tr('s4'):phase==='late'||n&&phase==='ok'?tr('s5'):tr('s6');
+  $('sync').textContent=phase==='full'?tr('s1'):phase==='ok'&&!n?tr('s2'):!lsOK?tr('s3'):phase==='local'?tr('s4'):phase==='late'||n&&phase==='ok'?tr('s5'):tr('s6');if(offl)$('sync').textContent+=' · '+tr('soff');
 }
 function merge(snap){
   if(snap.metadata.fromCache)return;
@@ -657,6 +658,8 @@ $('bkr').addEventListener('click',()=>$('bkf').click());
 $('bkf').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;let t='';try{t=await f.text()}catch{}e.target.value='';restore(t)});
 addEventListener('online',flush);
 fetch('regs.json').then(r=>r.json()).then(j=>{R=j;RT=Object.fromEntries(j);paint();if($('rq').value)hits()}).catch(()=>{});
+/* opens with no connection: only where the page is its own site, not inside Claude */
+if(!window.claude&&isSecureContext&&navigator.serviceWorker){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.ready.then(()=>{offl=true;status()})}
 let started=false;
 function start(h){if(started)return;started=true;L=load(KEY)||fresh();d={...blank(),...(h?.d||L.draft)};if(h?.cur&&L.items[h.cur])L.cur=h.cur;let v='en';try{v=localStorage.getItem(KEY+'-lang')||v}catch{}if(h?.lang)v=h.lang;if(h?.tab)tab=h.tab;chips();fill();setLang(v==='th'?'th':'en');connect();fromWidget()}
 window.claude?.hot?.snapshot?.(()=>({d,cur:L.cur,lang,tab}));
