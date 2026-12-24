@@ -338,7 +338,12 @@ const fresh=()=>({uid:null,items:{},dirty:{},cur:'',draft:null,opt:{name:true,li
 let L=fresh(),lsOK=true,d=blank(),flt='all',R=[],RT={},col=null,phase='wait',busy=false,rev=0,undo=null,tt,cmode='',retry,offl=false;
 const pushed={};
 const load=k=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&v.items?{...fresh(),...v,opt:{...fresh().opt,...v.opt}}:null}catch{return null}};
-const keep=()=>{L.draft=d;try{localStorage.setItem(KEY,JSON.stringify(L));lsOK=true}catch{lsOK=false}};
+let raw='';
+const keep=()=>{L.draft=d;const s=JSON.stringify(L);try{localStorage.setItem(KEY,s);raw=s;lsOK=true}catch{lsOK=false}};
+/* The widget can open a new tab each time. A tab that comes back takes what another tab has saved since, or its next save would write over it */
+const catchUp=()=>{let s;try{s=localStorage.getItem(KEY)}catch{}if(!started||!s||s===raw||!lsOK)return;const v=load(KEY);if(!v||(v.uid||null)!==(L.uid||null))return;raw=s;L=v;d={...blank(),...L.draft};fill();render();counts(true)};
+for(const e of['storage','focus','pageshow'])addEventListener(e,()=>catchUp());
+document.addEventListener('visibilitychange',()=>document.hidden||catchUp());
 
 const pad=n=>String(n).padStart(2,'0');
 const toInput=iso=>{const t=new Date(iso);return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}T${pad(t.getHours())}:${pad(t.getMinutes())}`};
@@ -559,6 +564,7 @@ $('rq').addEventListener('keydown',e=>{if(e.key==='Escape'){e.target.value='';hi
    The widget sends its whole count each time. The page keeps what it has had from a session and adds only the difference, so opening a link twice adds nothing. A topic cleared in the widget starts anew: what the page already has of it stays. Lines go by their place in TOP: add new ones at the end. */
 let ready=false;
 function fromWidget(to){
+  if(location.hash==='#new-incident'&&!to){tab='f';counts(true);return $('log').scrollIntoView()}
   if(location.hash==='#quick-count'&&!to){tab='q';return counts(true)}
   const m=/^#count-1-([a-z0-9]{1,20})-([a-z0-9]{1,8})((?:-[a-e][0-9a-z][0-9a-z]{1,2})*)((?:-z[a-e][0-9a-z]{1,3})*)$/.exec(location.hash);if(!m)return;
   tab='q';counts(true);if(!ready)return;
@@ -661,7 +667,7 @@ fetch('regs.json').then(r=>r.json()).then(j=>{R=j;RT=Object.fromEntries(j);paint
 /* opens with no connection: only where the page is its own site, not inside Claude */
 if(!window.claude&&isSecureContext&&navigator.serviceWorker){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.ready.then(()=>{offl=true;status()})}
 let started=false;
-function start(h){if(started)return;started=true;L=load(KEY)||fresh();d={...blank(),...(h?.d||L.draft)};if(h?.cur&&L.items[h.cur])L.cur=h.cur;let v='en';try{v=localStorage.getItem(KEY+'-lang')||v}catch{}if(h?.lang)v=h.lang;if(h?.tab)tab=h.tab;chips();fill();setLang(v==='th'?'th':'en');connect();fromWidget()}
+function start(h){if(started)return;started=true;L=load(KEY)||fresh();try{raw=localStorage.getItem(KEY)||''}catch{}d={...blank(),...(h?.d||L.draft)};if(h?.cur&&L.items[h.cur])L.cur=h.cur;let v='en';try{v=localStorage.getItem(KEY+'-lang')||v}catch{}if(h?.lang)v=h.lang;if(h?.tab)tab=h.tab;chips();fill();setLang(v==='th'?'th':'en');connect();fromWidget()}
 window.claude?.hot?.snapshot?.(()=>({d,cur:L.cur,lang,tab}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
 }
