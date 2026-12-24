@@ -50,6 +50,9 @@ legend,.lab{font-weight:600;padding:0;margin-bottom:8px;display:block}
 .evs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:var(--tile);padding:4px;border-radius:8px}
 .evs button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:66px;padding:6px 2px;border:0;border-radius:5px;background:#fff;color:#12151c;font-size:13px;line-height:1.1;font-weight:500}
 .evs button[aria-pressed=false]:hover{background:#dfe6f5}
+.evs button:disabled,.evs button:disabled:hover{background:#fff;opacity:.28;cursor:not-allowed}
+.evs+.hint{margin-top:8px}
+.evs [data-ev=none]{grid-column:1/-1;min-height:44px}
 .evs i{font-size:27px;line-height:1;font-style:normal}
 .evs [aria-pressed=true]{background:var(--yel)}
 .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;margin-top:22px}
@@ -124,7 +127,7 @@ footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding
 <section id="count" aria-labelledby="qh" hidden><div class="lh"><h2 id="qh" data-i="qh">Count common incidents</h2><div class="qb"><button id="qc" type="button" data-i="ca">Clear all</button><button id="qe">Edit list</button></div></div><p class="hint" data-i="qn">Tap a line to add 1. Lines at 0 stay out of the report.</p><div class="more" id="wbar" hidden></div><div class="chips" id="jump" role="group" aria-label="Go to subheading" data-a="jump"></div><div id="tops"></div></section>
 <section id="log" aria-labelledby="fh">
 <h2 id="fh">New incident</h2>
-<fieldset style="margin-top:16px"><legend data-i="ev">Event</legend><div class="evs" id="evs"></div></fieldset>
+<fieldset style="margin-top:16px"><legend data-i="ev">Event</legend><div class="evs" id="evs"></div><p class="hint" id="evh" data-i="evh" hidden>Faded events are not held at this competition.</p></fieldset>
 <div class="row">
 <div><span class="lab" data-i="rd">Round</span><div class="chips" id="rds"></div></div>
 <div><span class="lab">Attempt</span><div class="chips" id="ats"></div></div>
@@ -175,6 +178,7 @@ const T={"h1":["บันทึก incident","Incident log"],
 "cn1":["ชื่อการแข่งขัน","Competition name"],
 "cn2":["ชื่อการแข่งขัน","Competition name"],
 "ev":["รายการแข่ง","Event"],
+"evh":["ปุ่มสีจางคือรายการที่ไม่มีในงานนี้","Faded events are not held at this competition."],
 "rd":["รอบ","Round"],
 "nm":["ชื่อผู้แข่งขัน","Competitor"],
 "widp":["ว่างได้ถ้าเป็นมือใหม่","Leave blank for newcomers"],
@@ -319,7 +323,7 @@ const T={"h1":["บันทึก incident","Incident log"],
 "wadd":["เพิ่มงานแล้ว: {0}","Added: {0}"],
 "t11":["เลือกรายการแข่งหรือใส่ชื่อก่อน","Pick an event or enter a name first"]};
 let lang='en';const lx=v=>Array.isArray(v)?v[lang==='th'?0:1]:v,tr=(k,v)=>lx(T[k]).replace('{0}',v);
-const EV=[['333','3x3x3 Cube','3x3'],['222','2x2x2 Cube','2x2'],['444','4x4x4 Cube','4x4'],['555','5x5x5 Cube','5x5'],['666','6x6x6 Cube','6x6'],['777','7x7x7 Cube','7x7'],['333bf','3x3x3 Blindfolded','3BLD'],['333fm','3x3x3 Fewest Moves','FMC'],['333oh','3x3x3 One-Handed','OH'],['clock','Clock','Clock'],['minx','Megaminx','Mega'],['pyram','Pyraminx','Pyra'],['skewb','Skewb','Skewb'],['sq1','Square-1','Sq-1'],['444bf','4x4x4 Blindfolded','4BLD'],['555bf','5x5x5 Blindfolded','5BLD'],['333mbf','3x3x3 Multi-Blind','MBLD']];
+const EV=[['333','3x3x3 Cube','3x3'],['222','2x2x2 Cube','2x2'],['444','4x4x4 Cube','4x4'],['555','5x5x5 Cube','5x5'],['666','6x6x6 Cube','6x6'],['777','7x7x7 Cube','7x7'],['333bf','3x3x3 Blindfolded','3BLD'],['333fm','3x3x3 Fewest Moves','FMC'],['333oh','3x3x3 One-Handed','OH'],['clock','Clock','Clock'],['minx','Megaminx','Mega'],['pyram','Pyraminx','Pyra'],['skewb','Skewb','Skewb'],['sq1','Square-1','Sq-1'],['444bf','4x4x4 Blindfolded','4BLD'],['555bf','5x5x5 Blindfolded','5BLD'],['333mbf','3x3x3 Multi-Blind','MBLD'],['fto','Face Turning Octahedron','FTO']];
 const EN=Object.fromEntries(EV.map(e=>[e[0],e[1]]));
 const RD=[['1','1'],['2','2'],['3','3'],['f','Final']],AT=['1','2','3','4','5','E1','E2'];
 const PRE=[
@@ -459,6 +463,7 @@ function render(){
   if(cs.length&&cmode==='first'&&document.activeElement!==$('cname'))cmode='';
   $('cview').hidden=!!cmode;$('cform').hidden=!cmode;$('ccancel').hidden=!cs.length;
   $('wbox').hidden=!canWca||!['add','first'].includes(cmode);if(!$('wbox').hidden)paintW();
+  paintEv();
   B=build();const{all,no}=B,q=$('q').value.trim().toLowerCase();
   const cnt=k=>k==='all'?all.length:k==='open'?all.filter(i=>i.open).length:all.filter(i=>i.dest===k).length;
   $('cnt').textContent=all.length?tr('n',all.length):'';
@@ -483,7 +488,7 @@ function render(){
 
 /* form */
 function chips(){
-$('evs').innerHTML=EV.map(e=>`<button type="button" data-ev="${e[0]}" title="${e[1]}"><i class="cubing-icon event-${e[0]}" aria-hidden="true"></i>${e[2]}</button>`).join('')+'<button type="button" data-ev="none">'+tr('none')+'</button>';
+$('evs').innerHTML=EV.map(e=>`<button type="button" data-ev="${e[0]}" title="${e[1]}"><i class="cubing-icon ${e[0]==='fto'?'unofficial':'event'}-${e[0]}" aria-hidden="true"></i>${e[2]}</button>`).join('')+'<button type="button" data-ev="none">'+tr('none')+'</button>';
 $('rds').innerHTML=RD.map(r=>`<button type="button" data-rd="${r[0]}">${r[1]}</button>`).join('');
 $('ats').innerHTML=AT.map(a=>`<button type="button" data-att="${a}"${a[0]==='E'?` title="Extra attempt ${a[1]}"`:''}>${a}</button>`).join('');
 $('pres').innerHTML=PRE.map((p,n)=>`<button type="button" data-pre="${n}">${lx(p[0])}</button>`).join('');
@@ -513,8 +518,16 @@ function counts(force){
   if(fo!==undefined)$('tops').querySelector(`[data-own="${fo}"]`)?.focus();
   if(fk)$('tops').querySelector(`[data-fk="${fk}"]`)?.focus();
 }
+/* Events that the open competition does not hold, known when it came from the WCA website. An incident being edited keeps the event it has */
+function paintEv(){
+  const evs=L.items[L.cur]?.evs,off=e=>!!evs?.length&&!evs.includes(e);let any=false;
+  if(!d.id&&off(d.ev)&&d.ev)d.ev='';
+  document.querySelectorAll('[data-ev]').forEach(b=>{const e=b.dataset.ev,no=e!=='none'&&e!==d.ev&&off(e);b.disabled=no;any||=no;b.setAttribute('aria-pressed',e===(d.ev||'none'))});
+  $('evh').hidden=!any;
+}
 function paint(){
-  for(const k of['ev','rd','att','dest','topic'])document.querySelectorAll(`[data-${k}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===(d[k]||(k==='ev'?'none':''))));
+  paintEv();
+  for(const k of['rd','att','dest','topic'])document.querySelectorAll(`[data-${k}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===(d[k]||'')));
   document.querySelectorAll('[data-pre]').forEach(b=>b.setAttribute('aria-pressed',d.what.includes(PRE[b.dataset.pre][1])));
   document.querySelectorAll('[data-act]').forEach(b=>b.setAttribute('aria-pressed',d.act.includes(ACT[b.dataset.act][1])));
   for(const k of['wrc','wic','open'])$(k).checked=!!d[k];
@@ -609,7 +622,7 @@ addEventListener('hashchange',()=>fromWidget());
 const alone=()=>{phase='local';ready=true;status();fromWidget()};
 function toast(m,u){clearTimeout(tt);undo=u||null;$('toast').firstElementChild.textContent=m;$('toast').lastElementChild.hidden=!u;$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,u?9000:3000)}
 $('toast').lastElementChild.addEventListener('click',()=>{const u=undo;$('toast').hidden=true;u?.()});
-const newComp=(n,wca)=>{const id=uidgen();put(id,{kind:'comp',name:n,at:new Date().toISOString(),...(wca&&{wca})});L.cur=id;cmode=''};
+const newComp=(n,c)=>{const id=uidgen();put(id,{kind:'comp',name:n,at:new Date().toISOString(),...(c&&{wca:c.id,evs:c.evs})});L.cur=id;cmode=''};
 $('save').addEventListener('click',()=>{
   if(d.dest==='common'){if(!d.what.trim()&&!d.act.trim()&&!d.ev&&!d.name.trim())return toast(tr('t11'))}
   else if(!d.what.trim()&&!d.act.trim()){toast(tr('t1'));return $('what').focus()}
@@ -645,6 +658,9 @@ let W=null,wn=0,wh='';
 const wday=c=>{const f=new Intl.DateTimeFormat(lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}),a=new Date(c.from),b=new Date(c.to);return c.from===c.to?f.format(a):f.formatRange(a,b)};
 /* the same competition may have been typed in by hand before */
 const wfind=c=>{const n=c.name.trim().toLowerCase(),cs=comps();return(cs.find(([,v])=>v.wca===c.id)||cs.find(([,v])=>!v.wca&&v.name.trim().toLowerCase()===n))?.[0]};
+const evIds=v=>list(v).filter(x=>typeof x==='string'&&/^\w{1,20}$/.test(x));
+/* ties a saved competition to its WCA one and takes its present events; says if anything changed */
+const wtie=(id,c)=>{const v=L.items[id];if(v.wca===c.id&&(!c.evs.length||String(v.evs)===String(c.evs)))return false;put(id,{...v,wca:c.id,evs:c.evs.length?c.evs:v.evs||[]});return true};
 function paintW(){
   const row=c=>`<button type="button" data-c="${esc(c.id)}"><b>${esc(c.name)}</b><span class="hint">${esc(wday(c))}${wfind(c)?' · '+tr('whas'):''}</span></button>`;
   const part=(k,a,n)=>a.length?`<h2>${esc(tr(k,n))}</h2>`+a.map(row).join(''):'';
@@ -660,12 +676,14 @@ async function getW(){
   const get=async q=>{
     const r=await fetch(WAPI+'delegate='+me+'&'+q,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
     if(r.status===422||r.status===404)throw 'wno';if(!r.ok)throw 0;
-    const a=(await r.json()).filter(c=>c&&/^\w{1,100}$/.test(c.id)&&typeof c.name==='string'&&[c.start_date,c.end_date].every(x=>/^\d{4}-\d\d-\d\d$/.test(x))).map(c=>({id:c.id,name:c.name.slice(0,300),from:c.start_date,to:c.end_date}));
+    const a=(await r.json()).filter(c=>c&&/^\w{1,100}$/.test(c.id)&&typeof c.name==='string'&&[c.start_date,c.end_date].every(x=>/^\d{4}-\d\d-\d\d$/.test(x))).map(c=>({id:c.id,name:c.name.slice(0,300),from:c.start_date,to:c.end_date,evs:evIds(c.event_ids)}));
     return{a,all:+r.headers.get('Total')||0}};
   try{
     const[f,p]=await Promise.all([get('sort=start_date&per_page=100&ongoing_and_future='+today),get('sort=-start_date&per_page=25&end='+day(t))]);
     if(n!==wn)return;
-    L.opt.me=me;keep();
+    L.opt.me=me;
+    const by=Object.fromEntries([...f.a,...p.a].map(c=>[c.id,c]));
+    if(comps().filter(([id,v])=>Object.hasOwn(by,v.wca)&&wtie(id,by[v.wca])).length)commit();else keep();
     show(f.a.length||p.a.length?{fut:f.a,past:p.a,more:p.all>p.a.length}:{msg:'wnone',me});
   }catch(e){show({msg:e==='wno'?e:'wnet',me})}
 }
@@ -673,7 +691,7 @@ $('wform').addEventListener('submit',e=>{e.preventDefault();getW()});
 $('wres').addEventListener('click',e=>{
   const i=e.target.closest('button')?.dataset.c,c=i&&[...W.fut,...W.past].find(x=>x.id===i);if(!c)return;
   const has=wfind(c);
-  if(has){L.cur=has;cmode='';if(!L.items[has].wca)put(has,{...L.items[has],wca:c.id})}else newComp(c.name,c.id);
+  if(has){L.cur=has;cmode='';wtie(has,c)}else newComp(c.name,c);
   if(d.id){d=blank();fill()}flt='all';wn++;W=null;commit();counts(true);$('comp').focus();toast(tr(has?'wsw':'wadd',L.items[L.cur].name))});
 $('cdel').addEventListener('click',()=>{const n=incs().length;remove([L.cur,...Object.keys(L.items).filter(i=>['inc','tally'].includes(L.items[i].kind)&&L.items[i].comp===L.cur)],tr('t8',n))});
 for(const[k,i]of[['name','oname'],['link','olink'],['time','otime']])$(i).addEventListener('change',e=>{L.opt[k]=e.target.checked;keep();render()});
@@ -701,7 +719,7 @@ $('bks').addEventListener('click',async()=>{
 const str=(v,n=2e4)=>typeof v==='string'?v.slice(0,n):'',num=v=>Number.isFinite(v)?Math.max(0,Math.floor(v)):0,ID=/^[a-z0-9][\w-]{0,99}$/i,isId=v=>typeof v==='string'&&ID.test(v),list=v=>Array.isArray(v)?v.slice(0,500):[];
 const iso=v=>{const t=new Date(typeof v==='string'?v:NaN);return isNaN(t)?new Date().toISOString():t.toISOString()};
 const clean={
-  comp:v=>({name:str(v.name,300)||tr('t2'),at:iso(v.at),...(/^\w{1,100}$/.test(str(v.wca))&&{wca:v.wca})}),
+  comp:v=>({name:str(v.name,300)||tr('t2'),at:iso(v.at),...(/^\w{1,100}$/.test(str(v.wca))&&{wca:v.wca,evs:evIds(v.evs)})}),
   inc:v=>({...Object.fromEntries(['ev','rd','att','name','wid','grp','what','act','dest','ask','topic'].map(k=>[k,str(v[k])])),dest:Object.hasOwn(DN,v.dest)?v.dest:'note',regs:list(v.regs).filter(x=>typeof x==='string').map(x=>x.slice(0,40)),wrc:!!v.wrc,wic:!!v.wic,open:!!v.open,more:list(v.more).map(m=>({name:str(m?.name,300),wid:str(m?.wid,20),att:str(m?.att,20)})),comp:v.comp,at:iso(v.at)}),
   tally:v=>num(v.n)&&str(v.text)&&isId(v.topic)?{comp:v.comp,topic:v.topic,text:str(v.text,500),n:num(v.n)}:null,
   topic:(v,id)=>isId(v.key)&&id==='topic-'+v.key?{v:num(v.v),key:v.key,name:str(v.name,200)||v.key,code:str(v.code,5)||'C',lines:list(v.lines).filter(x=>typeof x==='string'&&x).map(x=>x.slice(0,500)),ord:Number.isFinite(v.ord)?v.ord:99,hidden:!!v.hidden}:null,
