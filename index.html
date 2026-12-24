@@ -27,6 +27,11 @@ header{background:var(--blue);color:#fff;padding:24px max(4vw,16px) 26px}
 .comp select,.comp input{flex:1 1 220px;max-width:460px;border-color:#fff}
 .comp button{background:transparent;color:#fff;border-color:#ffffff99}
 .comp .go{background:var(--yel);color:#12151c;border-color:var(--yel)}
+.wl{color:#fff;font-size:14px;margin-top:14px}.wl+.comp{margin-top:4px}
+#wres{margin-top:8px;max-width:640px;max-height:min(420px,55vh);overflow-y:auto;background:var(--bg);color:var(--ink);border-radius:6px}
+#wres p{padding:12px 14px}#wres h2{font-size:15px;padding:12px 14px 6px}
+#wres button{display:flex;flex-wrap:wrap;gap:0 12px;justify-content:space-between;align-items:baseline;width:100%;text-align:start;border:0;border-top:1px solid var(--line);border-radius:0;padding:9px 14px;line-height:1.45}
+#wres button:hover{background:var(--fill)}#wres button:focus-visible{outline-offset:-3px;box-shadow:none}#wres b{font-weight:600}
 main{display:grid;gap:44px;padding:28px max(4vw,16px) 64px}
 @media(min-width:960px){main .cols{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:56px;align-items:start}}
 @media(min-width:960px){#go{display:none}}
@@ -109,6 +114,9 @@ footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding
 <div class="top"><h1 data-i="h1">Incident log</h1><span class="tr"><span id="sync" role="status">Connecting…</span><span class="lang" role="group" aria-label="ภาษา / Language"><button type="button" data-lang="th" lang="th" aria-pressed="false">ไทย</button><button type="button" data-lang="en" lang="en" aria-pressed="true">English</button></span></span></div>
 <div class="comp" id="cview"><select id="comp" aria-label="Competition" data-a="comp"></select><button id="cadd" data-i="cadd">Add</button><button id="cren" data-i="cren">Rename</button><button id="cdel" data-i="cdel">Delete</button></div>
 <form class="comp" id="cform" hidden><input id="cname" aria-label="Competition name" data-a="cn1" placeholder="Competition name" data-p="cn2" autocomplete="off"><button class="go" data-i="ok">Save</button><button type="button" id="ccancel" data-i="cancel">Cancel</button></form>
+<div id="wbox" hidden><p class="wl" id="wlab" data-i="wl">Or pick a competition from the WCA website that you are a Delegate for</p>
+<form class="comp" id="wform"><input id="wme" aria-label="Your WCA ID" data-a="wme" placeholder="Your WCA ID" data-p="wme" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10"><button data-i="wget">Get my competitions</button></form>
+<div id="wres" role="region" aria-labelledby="wlab" hidden></div></div>
 </div></header>
 <main><div class="in cols" style="width:100%">
 <div class="left">
@@ -295,6 +303,20 @@ const T={"h1":["บันทึก incident","Incident log"],
 "pa":["Attempt (ถ้าต่าง)","Attempt, if different"],
 "same":["attempt เดียวกัน","Same attempt"],
 "pr":["เอาออก","Remove"],
+"wl":["หรือเลือกงานที่คุณเป็น Delegate จากเว็บ WCA","Or pick a competition from the WCA website that you are a Delegate for"],
+"wme":["WCA ID ของคุณ","Your WCA ID"],
+"wget":["ดึงงานของฉัน","Get my competitions"],
+"wload":["กำลังโหลดจากเว็บ WCA…","Loading from the WCA website…"],
+"wbad":["WCA ID มี 10 ตัว: ปี 4 หลัก ตัวอักษร 4 ตัว และเลข 2 หลัก","A WCA ID has 10 characters: 4 digits, 4 letters, 2 digits"],
+"wno":["เว็บ WCA ไม่พบ {0} ในรายชื่อ Delegate ปัจจุบัน ตรวจ WCA ID หรือพิมพ์ชื่องานเอง","The WCA website does not list {0} as a current Delegate. Check the WCA ID, or type the competition name"],
+"wnet":["โหลดจากเว็บ WCA ไม่ได้ ลองใหม่ หรือพิมพ์ชื่องานเอง","Could not load from the WCA website. Try again, or type the competition name"],
+"wnone":["ไม่พบงานที่ประกาศแล้วของ {0} พิมพ์ชื่องานเองได้","No announced competitions found for {0}. You can type the competition name"],
+"wfut":["กำลังจัดและกำลังจะมาถึง","Now and upcoming"],
+"wpast":["ที่ผ่านมา","Past"],
+"wpastn":["ที่ผ่านมา ล่าสุด {0} งาน","Past, latest {0}"],
+"whas":["เพิ่มแล้ว","Added"],
+"wsw":["งานนี้เพิ่มไว้แล้ว เปิดให้แล้ว: {0}","Already added. Now open: {0}"],
+"wadd":["เพิ่มงานแล้ว: {0}","Added: {0}"],
 "t11":["เลือกรายการแข่งหรือใส่ชื่อก่อน","Pick an event or enter a name first"]};
 let lang='en';const lx=v=>Array.isArray(v)?v[lang==='th'?0:1]:v,tr=(k,v)=>lx(T[k]).replace('{0}',v);
 const EV=[['333','3x3x3 Cube','3x3'],['222','2x2x2 Cube','2x2'],['444','4x4x4 Cube','4x4'],['555','5x5x5 Cube','5x5'],['666','6x6x6 Cube','6x6'],['777','7x7x7 Cube','7x7'],['333bf','3x3x3 Blindfolded','3BLD'],['333fm','3x3x3 Fewest Moves','FMC'],['333oh','3x3x3 One-Handed','OH'],['clock','Clock','Clock'],['minx','Megaminx','Mega'],['pyram','Pyraminx','Pyra'],['skewb','Skewb','Skewb'],['sq1','Square-1','Sq-1'],['444bf','4x4x4 Blindfolded','4BLD'],['555bf','5x5x5 Blindfolded','5BLD'],['333mbf','3x3x3 Multi-Blind','MBLD']];
@@ -433,9 +455,10 @@ let B;
 function render(){
   const cs=comps();if(!L.items[L.cur]&&cs.length)L.cur=cs[0][0];
   $('comp').innerHTML=cs.map(([id,c])=>`<option value="${esc(id)}"${id===L.cur?' selected':''}>${esc(c.name)}</option>`).join('');
-  if(!cs.length&&!cmode){cmode='first';$('cname').value=''}
+  if(!cs.length&&!cmode){cmode='first';$('cname').value='';$('wme').value=L.opt.me||''}
   if(cs.length&&cmode==='first'&&document.activeElement!==$('cname'))cmode='';
   $('cview').hidden=!!cmode;$('cform').hidden=!cmode;$('ccancel').hidden=!cs.length;
+  $('wbox').hidden=!canWca||!['add','first'].includes(cmode);if(!$('wbox').hidden)paintW();
   B=build();const{all,no}=B,q=$('q').value.trim().toLowerCase();
   const cnt=k=>k==='all'?all.length:k==='open'?all.filter(i=>i.open).length:all.filter(i=>i.dest===k).length;
   $('cnt').textContent=all.length?tr('n',all.length):'';
@@ -586,7 +609,7 @@ addEventListener('hashchange',()=>fromWidget());
 const alone=()=>{phase='local';ready=true;status();fromWidget()};
 function toast(m,u){clearTimeout(tt);undo=u||null;$('toast').firstElementChild.textContent=m;$('toast').lastElementChild.hidden=!u;$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,u?9000:3000)}
 $('toast').lastElementChild.addEventListener('click',()=>{const u=undo;$('toast').hidden=true;u?.()});
-const newComp=n=>{const id=uidgen();put(id,{kind:'comp',name:n,at:new Date().toISOString()});L.cur=id;cmode=''};
+const newComp=(n,wca)=>{const id=uidgen();put(id,{kind:'comp',name:n,at:new Date().toISOString(),...(wca&&{wca})});L.cur=id;cmode=''};
 $('save').addEventListener('click',()=>{
   if(d.dest==='common'){if(!d.what.trim()&&!d.act.trim()&&!d.ev&&!d.name.trim())return toast(tr('t11'))}
   else if(!d.what.trim()&&!d.act.trim()){toast(tr('t1'));return $('what').focus()}
@@ -610,11 +633,48 @@ $('list').addEventListener('click',e=>{
 $('q').addEventListener('input',render);
 $('go').addEventListener('click',()=>$('report').scrollIntoView());
 $('comp').addEventListener('change',e=>{L.cur=e.target.value;if(d.id){d=blank();fill()}flt='all';keep();render()});
-$('cadd').addEventListener('click',()=>{cmode='add';$('cname').value='';render();$('cname').focus()});
+$('cadd').addEventListener('click',()=>{cmode='add';$('cname').value='';$('wme').value=L.opt.me||'';W=null;render();
+  if(canWca&&L.opt.me){$('wform').querySelector('button').focus();getW()}else $('cname').focus()});
 $('cren').addEventListener('click',()=>{cmode='ren';$('cname').value=L.items[L.cur]?.name||'';render();$('cname').focus()});
 $('ccancel').addEventListener('click',()=>{cmode='';render()});
 $('cform').addEventListener('submit',e=>{e.preventDefault();const n=$('cname').value.trim();if(!n)return $('cname').focus();
   if(cmode==='ren'&&L.items[L.cur]){put(L.cur,{...L.items[L.cur],name:n});cmode=''}else{newComp(n);if(d.id){d=blank();fill()}flt='all'}commit()});
+/* A Delegate's announced competitions, from the public WCA API: no sign-in. Pages inside Claude cannot reach other sites */
+const canWca=!window.claude,WAPI='https://www.worldcubeassociation.org/api/v0/competitions?include_cancelled=false&';
+let W=null,wn=0,wh='';
+const wday=c=>{const f=new Intl.DateTimeFormat(lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}),a=new Date(c.from),b=new Date(c.to);return c.from===c.to?f.format(a):f.formatRange(a,b)};
+/* the same competition may have been typed in by hand before */
+const wfind=c=>{const n=c.name.trim().toLowerCase(),cs=comps();return(cs.find(([,v])=>v.wca===c.id)||cs.find(([,v])=>!v.wca&&v.name.trim().toLowerCase()===n))?.[0]};
+function paintW(){
+  const row=c=>`<button type="button" data-c="${esc(c.id)}"><b>${esc(c.name)}</b><span class="hint">${esc(wday(c))}${wfind(c)?' · '+tr('whas'):''}</span></button>`;
+  const part=(k,a,n)=>a.length?`<h2>${esc(tr(k,n))}</h2>`+a.map(row).join(''):'';
+  const h=!W?'':W.msg?`<p role="status">${esc(tr(W.msg,W.me))}</p>`:part('wfut',W.fut)+part(W.more?'wpastn':'wpast',W.past,W.past.length);
+  $('wres').hidden=!h;if(h!==wh)$('wres').innerHTML=wh=h;
+}
+async function getW(){
+  const me=$('wme').value.trim().toUpperCase(),n=++wn,show=w=>{if(n===wn){W=w;paintW()}};
+  $('wme').value=me;
+  if(!/^\d{4}[A-Z]{4}\d{2}$/.test(me)){show({msg:'wbad'});return $('wme').focus()}
+  show({msg:'wload'});
+  const t=new Date(),day=x=>toInput(x).slice(0,10),today=day(t);t.setDate(t.getDate()-1);
+  const get=async q=>{
+    const r=await fetch(WAPI+'delegate='+me+'&'+q,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
+    if(r.status===422||r.status===404)throw 'wno';if(!r.ok)throw 0;
+    const a=(await r.json()).filter(c=>c&&/^\w{1,100}$/.test(c.id)&&typeof c.name==='string'&&[c.start_date,c.end_date].every(x=>/^\d{4}-\d\d-\d\d$/.test(x))).map(c=>({id:c.id,name:c.name.slice(0,300),from:c.start_date,to:c.end_date}));
+    return{a,all:+r.headers.get('Total')||0}};
+  try{
+    const[f,p]=await Promise.all([get('sort=start_date&per_page=100&ongoing_and_future='+today),get('sort=-start_date&per_page=25&end='+day(t))]);
+    if(n!==wn)return;
+    L.opt.me=me;keep();
+    show(f.a.length||p.a.length?{fut:f.a,past:p.a,more:p.all>p.a.length}:{msg:'wnone',me});
+  }catch(e){show({msg:e==='wno'?e:'wnet',me})}
+}
+$('wform').addEventListener('submit',e=>{e.preventDefault();getW()});
+$('wres').addEventListener('click',e=>{
+  const i=e.target.closest('button')?.dataset.c,c=i&&[...W.fut,...W.past].find(x=>x.id===i);if(!c)return;
+  const has=wfind(c);
+  if(has){L.cur=has;cmode='';if(!L.items[has].wca)put(has,{...L.items[has],wca:c.id})}else newComp(c.name,c.id);
+  if(d.id){d=blank();fill()}flt='all';wn++;W=null;commit();counts(true);$('comp').focus();toast(tr(has?'wsw':'wadd',L.items[L.cur].name))});
 $('cdel').addEventListener('click',()=>{const n=incs().length;remove([L.cur,...Object.keys(L.items).filter(i=>['inc','tally'].includes(L.items[i].kind)&&L.items[i].comp===L.cur)],tr('t8',n))});
 for(const[k,i]of[['name','oname'],['link','olink'],['time','otime']])$(i).addEventListener('change',e=>{L.opt[k]=e.target.checked;keep();render()});
 async function copy(t){
@@ -641,7 +701,7 @@ $('bks').addEventListener('click',async()=>{
 const str=(v,n=2e4)=>typeof v==='string'?v.slice(0,n):'',num=v=>Number.isFinite(v)?Math.max(0,Math.floor(v)):0,ID=/^[a-z0-9][\w-]{0,99}$/i,isId=v=>typeof v==='string'&&ID.test(v),list=v=>Array.isArray(v)?v.slice(0,500):[];
 const iso=v=>{const t=new Date(typeof v==='string'?v:NaN);return isNaN(t)?new Date().toISOString():t.toISOString()};
 const clean={
-  comp:v=>({name:str(v.name,300)||tr('t2'),at:iso(v.at)}),
+  comp:v=>({name:str(v.name,300)||tr('t2'),at:iso(v.at),...(/^\w{1,100}$/.test(str(v.wca))&&{wca:v.wca})}),
   inc:v=>({...Object.fromEntries(['ev','rd','att','name','wid','grp','what','act','dest','ask','topic'].map(k=>[k,str(v[k])])),dest:Object.hasOwn(DN,v.dest)?v.dest:'note',regs:list(v.regs).filter(x=>typeof x==='string').map(x=>x.slice(0,40)),wrc:!!v.wrc,wic:!!v.wic,open:!!v.open,more:list(v.more).map(m=>({name:str(m?.name,300),wid:str(m?.wid,20),att:str(m?.att,20)})),comp:v.comp,at:iso(v.at)}),
   tally:v=>num(v.n)&&str(v.text)&&isId(v.topic)?{comp:v.comp,topic:v.topic,text:str(v.text,500),n:num(v.n)}:null,
   topic:(v,id)=>isId(v.key)&&id==='topic-'+v.key?{v:num(v.v),key:v.key,name:str(v.name,200)||v.key,code:str(v.code,5)||'C',lines:list(v.lines).filter(x=>typeof x==='string'&&x).map(x=>x.slice(0,500)),ord:Number.isFinite(v.ord)?v.ord:99,hidden:!!v.hidden}:null,

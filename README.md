@@ -4,6 +4,8 @@ A page for WCA Delegates: log incidents at a competition, count the common ones,
 
 Entries are saved only in the browser that you use. They are not sent to a server and do not sync between devices. Clearing the site data deletes them, so use Backup at the bottom of the page: it saves every competition to one JSON file, which can be restored in any browser.
 
+To add a competition, type its name, or enter your WCA ID and pick from the competitions that you are a Delegate for. No sign-in is needed. The list comes from the public WCA API, so it has only announced competitions and works only for current Delegates. Your WCA ID is kept in the browser and sent to the WCA website when the list loads; your entries are not.
+
 - `index.html`: the whole app, with no build step
 - `sw.js`: saves the page on the device, so that it opens with no connection after the first visit
 - `regs.json`: numbers and texts of the WCA Regulations and Guidelines, version of April 1, 2026
