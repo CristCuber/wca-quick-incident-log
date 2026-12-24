@@ -27,6 +27,10 @@ header{background:var(--blue);color:#fff;padding:24px max(4vw,16px) 26px}
 .comp select,.comp input{flex:1 1 220px;max-width:460px;border-color:#fff}
 .comp button{background:transparent;color:#fff;border-color:#ffffff99}
 .comp .go{background:var(--yel);color:#12151c;border-color:var(--yel)}
+.comp p{flex:1 1 100%;max-width:70ch;font-weight:500}.comp .dng{background:#c3161c;border-color:#c3161c;font-weight:600}
+.ph{position:absolute;left:0;right:0;top:100%;z-index:3;background:var(--bg);border:1.5px solid var(--line);border-radius:0 0 6px 6px;max-height:300px;overflow-y:auto;box-shadow:0 8px 20px #0005}
+.ph button{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);border-radius:0;line-height:1.35;padding:8px 12px}.ph button:hover{background:var(--fill)}.ph button:focus-visible{outline-offset:-3px;box-shadow:none}.ph .hint{display:block}
+.pf{position:relative}#pst{display:flex;flex-wrap:wrap;gap:0 10px;align-items:center;margin-top:4px}#pst button{border:0;background:none;color:var(--link);padding:0;font-size:14px;text-decoration:underline}
 .wl{color:#fff;font-size:14px;margin-top:14px}.wl+.comp{margin-top:4px}
 #wres{margin-top:8px;max-width:640px;max-height:min(420px,55vh);overflow-y:auto;background:var(--bg);color:var(--ink);border-radius:6px}
 #wres p{padding:12px 14px}#wres h2{font-size:15px;padding:12px 14px 6px}
@@ -117,6 +121,7 @@ footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding
 <div class="top"><h1 data-i="h1">Incident log</h1><span class="tr"><span id="sync" role="status">Connecting…</span><span class="lang" role="group" aria-label="ภาษา / Language"><button type="button" data-lang="th" lang="th" aria-pressed="false">ไทย</button><button type="button" data-lang="en" lang="en" aria-pressed="true">English</button></span></span></div>
 <div class="comp" id="cview"><select id="comp" aria-label="Competition" data-a="comp"></select><button id="cadd" data-i="cadd">Add</button><button id="cren" data-i="cren">Rename</button><button id="cdel" data-i="cdel">Delete</button></div>
 <form class="comp" id="cform" hidden><input id="cname" aria-label="Competition name" data-a="cn1" placeholder="Competition name" data-p="cn2" autocomplete="off"><button class="go" data-i="ok">Save</button><button type="button" id="ccancel" data-i="cancel">Cancel</button></form>
+<div class="comp" id="cask" role="alertdialog" aria-labelledby="caskt" hidden><p id="caskt"></p><button type="button" id="cno" data-i="cancel">Cancel</button><button type="button" class="dng" id="cyes" data-i="cdel">Delete</button></div>
 <div id="wbox" hidden><p class="wl" id="wlab" data-i="wl">Or pick a competition from the WCA website that you are a Delegate for</p>
 <form class="comp" id="wform"><input id="wme" aria-label="Your WCA ID" data-a="wme" placeholder="Your WCA ID" data-p="wme" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10"><button data-i="wget">Get my competitions</button></form>
 <div id="wres" role="region" aria-labelledby="wlab" hidden></div></div>
@@ -131,7 +136,7 @@ footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding
 <div class="row">
 <div><span class="lab" data-i="rd">Round</span><div class="chips" id="rds"></div></div>
 <div><span class="lab">Attempt</span><div class="chips" id="ats"></div></div>
-<div><label class="lab" for="name" data-i="nm">Competitor</label><input id="name" data-k="name" autocomplete="off"></div>
+<div><label class="lab" for="name" data-i="nm">Competitor</label><div class="pf"><input id="name" data-k="name" autocomplete="off"></div><div class="hint" id="pst" hidden><span></span><button type="button" id="prel" data-i="prl">Reload</button></div></div>
 <div><label class="lab" for="wid">WCA ID</label><input id="wid" data-k="wid" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" placeholder="Leave blank for newcomers" data-p="widp"><p class="hint" id="widw" hidden data-i="widw">Usually a 4-digit year, 4 letters, then 2 digits</p></div>
 <div><label class="lab" for="grp" data-i="grp">Group</label><input id="grp" data-k="grp" autocomplete="off" placeholder="e.g. 2" data-p="grpp"></div>
 <div><label class="lab" for="when" data-i="when">Time of incident</label><input id="when" data-k="when" type="datetime-local"><p class="hint" data-i="whenh">Blank = the time you save</p></div>
@@ -178,6 +183,15 @@ const T={"h1":["บันทึก incident","Incident log"],
 "cn1":["ชื่อการแข่งขัน","Competition name"],
 "cn2":["ชื่อการแข่งขัน","Competition name"],
 "ev":["รายการแข่ง","Event"],
+"dq":["ลบ \"{0}\" หรือไม่ สิ่งที่จะถูกลบไปด้วย:","Delete \"{0}\"? This also deletes:"],
+"dq1":["incident {0} รายการ","incidents: {0}"],
+"dq2":["ยอดนับรวม {0}","quick counts: {0}"],
+"pl0":["กำลังโหลดรายชื่อผู้แข่งขัน…","Loading the competitor list…"],
+"pl1":["รายชื่อ {0} คน","{0} competitors"],
+"pl2":["WCA ยังไม่มีรายชื่อของงานนี้","The WCA website has no competitors for this competition yet"],
+"plx":["โหลดรายชื่อไม่ได้ พิมพ์ชื่อเองได้","Could not load the competitor list. You can type the name"],
+"prl":["โหลดใหม่","Reload"],
+"pnew":["ยังไม่มี WCA ID","No WCA ID yet"],
 "evh":["ปุ่มสีจางคือรายการที่ไม่มีในงานนี้","Faded events are not held at this competition."],
 "rd":["รอบ","Round"],
 "nm":["ชื่อผู้แข่งขัน","Competitor"],
@@ -385,7 +399,10 @@ const saveTopic=(t,ch)=>{const{key,name,code,lines,ord,hidden}={...t,...ch};put(
 
 /* saving: this browser first, then the account's private store */
 const put=(id,v)=>{if(v)L.items[id]={...v,upd:Date.now()};else delete L.items[id];L.dirty[id]=++rev+':'+Date.now()};
-const commit=()=>{keep();render();flush()};
+const commit=()=>{keep();render();flush();askKeep()};
+/* asks the browser not to clear this site's data by itself. It may say no */
+let asked=!!window.claude;
+async function askKeep(){if(asked)return;asked=true;try{if(!await navigator.storage.persisted())await navigator.storage.persist()}catch{}}
 async function flush(){
   if(!col||busy)return;busy=true;clearTimeout(retry);
   try{for(let id;(id=Object.keys(L.dirty)[0]);){
@@ -459,11 +476,13 @@ let B;
 function render(){
   const cs=comps();if(!L.items[L.cur]&&cs.length)L.cur=cs[0][0];
   $('comp').innerHTML=cs.map(([id,c])=>`<option value="${esc(id)}"${id===L.cur?' selected':''}>${esc(c.name)}</option>`).join('');
+  if(cmode==='del'&&L.cur!==delId)cmode='';
   if(!cs.length&&!cmode){cmode='first';$('cname').value='';$('wme').value=L.opt.me||''}
   if(cs.length&&cmode==='first'&&document.activeElement!==$('cname'))cmode='';
-  $('cview').hidden=!!cmode;$('cform').hidden=!cmode;$('ccancel').hidden=!cs.length;
+  $('cview').hidden=!!cmode;$('cform').hidden=!cmode||cmode==='del';$('cask').hidden=cmode!=='del';if(cmode==='del')paintAsk();$('ccancel').hidden=!cs.length;
   $('wbox').hidden=!canWca||!['add','first'].includes(cmode);if(!$('wbox').hidden)paintW();
   paintEv();
+  if(wcaOf()!==pcur){pcur=wcaOf();getP()}
   B=build();const{all,no}=B,q=$('q').value.trim().toLowerCase();
   const cnt=k=>k==='all'?all.length:k==='open'?all.filter(i=>i.open).length:all.filter(i=>i.dest===k).length;
   $('cnt').textContent=all.length?tr('n',all.length):'';
@@ -497,7 +516,7 @@ $('dest').innerHTML=DE.map(x=>`<button type="button" data-dest="${x[0]}" data-t=
 }
 const texts=[...document.querySelectorAll('[data-k]')];
 function people(){
-  $('more').innerHTML=d.more.map((m,n)=>`<div class="pp"><div><label class="lab" for="m-name-${n}">${tr('pn',n+2)}</label><input id="m-name-${n}" data-m="name" data-n="${n}" autocomplete="off" value="${esc(m.name)}"></div><div><label class="lab" for="m-wid-${n}">WCA ID</label><input id="m-wid-${n}" data-m="wid" data-n="${n}" maxlength="10" autocomplete="off" spellcheck="false" value="${esc(m.wid)}"></div><div><label class="lab" for="m-att-${n}">${tr('pa')}</label><select id="m-att-${n}" data-m="att" data-n="${n}"><option value="">${tr('same')}</option>${AT.map(a=>`<option${m.att===a?' selected':''}>${a}</option>`).join('')}</select></div><div style="align-self:end"><button type="button" data-rmp="${n}">${tr('pr')}</button></div></div>`).join('');
+  $('more').innerHTML=d.more.map((m,n)=>`<div class="pp"><div><label class="lab" for="m-name-${n}">${tr('pn',n+2)}</label><div class="pf"><input id="m-name-${n}" data-m="name" data-n="${n}" autocomplete="off" value="${esc(m.name)}"></div></div><div><label class="lab" for="m-wid-${n}">WCA ID</label><input id="m-wid-${n}" data-m="wid" data-n="${n}" maxlength="10" autocomplete="off" spellcheck="false" value="${esc(m.wid)}"></div><div><label class="lab" for="m-att-${n}">${tr('pa')}</label><select id="m-att-${n}" data-m="att" data-n="${n}"><option value="">${tr('same')}</option>${AT.map(a=>`<option${m.att===a?' selected':''}>${a}</option>`).join('')}</select></div><div style="align-self:end"><button type="button" data-rmp="${n}">${tr('pr')}</button></div></div>`).join('');
 }
 const topicChips=()=>{$('topc').innerHTML=topics().filter(t=>!t.hidden||t.key===d.topic).map(t=>`<button type="button" data-topic="${esc(t.key)}">${esc(t.name)}</button>`).join('')+`<button type="button" data-topic="other">${tr('oth')}</button>`};
 let tab='f',ed=false;
@@ -539,10 +558,10 @@ function setLang(v){
   lang=v;document.documentElement.lang=v;
   for(const[a,f]of[['i',(e,t)=>e.textContent=t],['p',(e,t)=>e.placeholder=t],['a',(e,t)=>e.setAttribute('aria-label',t)]])document.querySelectorAll(`[data-${a}]`).forEach(e=>f(e,tr(e.dataset[a])));
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===v));
-  chips();people();topicChips();paint();render();lastBk();if($('rq').value)hits();
+  chips();people();topicChips();paint();render();lastBk();closeP();paintP();if($('rq').value)hits();
 }
 document.querySelector('.lang').addEventListener('click',e=>{const v=e.target.closest('button')?.dataset.lang;if(v){setLang(v);try{localStorage.setItem(KEY+'-lang',v)}catch{}}});
-function fill(){d.more=(d.more||[]).map(m=>({...m}));for(const e of texts)e.value=d[e.dataset.k]||'';people();topicChips();paint()}
+function fill(){d.more=(d.more||[]).map(m=>({...m}));for(const e of texts)e.value=d[e.dataset.k]||'';$('name').fromList='';people();topicChips();paint()}
 const changed=()=>{paint();keep()};
 $('more').addEventListener('input',e=>{const{m,n}=e.target.dataset;if(m==='wid')e.target.value=e.target.value.toUpperCase();d.more[n][m]=e.target.value;keep()});
 $('addp').addEventListener('click',()=>{d.more.push({name:'',wid:'',att:''});people();keep();$('m-name-'+(d.more.length-1)).focus()});
@@ -687,13 +706,74 @@ async function getW(){
     show(f.a.length||p.a.length?{fut:f.a,past:p.a,more:p.all>p.a.length}:{msg:'wnone',me});
   }catch(e){show({msg:e==='wno'?e:'wnet',me})}
 }
+/* Competitors of a competition picked from the WCA website, for the name fields. The list can be loaded again, so it stays out of the log and its backup */
+const PKEY=KEY+'-people',ROMAN=n=>n.replace(/\s*\([^()]*\)\s*$/,'')||n,flat=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let P={},pcur,pbusy='',perr='',pfld=null;
+const pbox=document.createElement('div');pbox.className='ph';
+const wcaOf=()=>L.items[L.cur]?.wca||'',loadP=()=>{try{P=JSON.parse(localStorage.getItem(PKEY))||{}}catch{}};
+function paintP(){
+  const c=wcaOf(),l=P[c],bar=$('pst');bar.hidden=!canWca||!c;
+  bar.firstElementChild.textContent=pbusy===c?tr('pl0'):l?(l.p.length?tr('pl1',l.p.length)+' · '+new Date(l.at).toLocaleString(lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):tr('pl2')):perr===c?tr('plx'):'';
+  $('prel').hidden=pbusy===c;
+}
+async function getP(force){
+  const c=wcaOf();closeP();loadP();
+  if(!canWca||!c||pbusy===c||!force&&Date.now()-(P[c]?.at||0)<432e5)return paintP();
+  pbusy=c;perr='';paintP();
+  try{
+    const r=await fetch('https://www.worldcubeassociation.org/api/v1/competitions/'+c+'/registrations',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(45000)});
+    if(!r.ok)throw 0;
+    const j=await r.json();if(!Array.isArray(j))throw 0;
+    const p=j.filter(x=>typeof x?.user?.name==='string').slice(0,5000).map(({user:u,registrant_id:n})=>[u.name.slice(0,200),/^\d{4}[A-Z]{4}\d{2}$/.test(u.wca_id)?u.wca_id:'',num(n)]);
+    loadP();const used=new Set(comps().map(([,v])=>v.wca));used.add(c);
+    P=Object.fromEntries(Object.entries({...P,[c]:{at:Date.now(),p}}).filter(([k])=>used.has(k)));
+    try{localStorage.setItem(PKEY,JSON.stringify(P))}catch{}
+  }catch{perr=c;if(force)toast(tr('plx'))}
+  if(pbusy===c)pbusy='';paintP();
+}
+$('prel').addEventListener('click',()=>getP(true));
+addEventListener('online',()=>{if(perr===wcaOf())getP()});
+/* a name in any order, the start of a WCA ID, or the competitor number on the score sheet */
+function findP(q){
+  q=flat(q.trim());const all=P[wcaOf()]?.p||[],w=q.split(/\s+/);
+  if(/^\d{1,3}$/.test(q))return all.filter(x=>x[2]===+q);
+  if(q.length<2)return[];
+  const sc=x=>{const n=flat(x[0]);return x[2]&&String(x[2])===q||x[1].toLowerCase().startsWith(q)||n.startsWith(q)?0:w.every(t=>n.split(/[\s(-]+/).some(y=>y.startsWith(t)))?1:w.every(t=>n.includes(t))?2:9};
+  return all.map(x=>[sc(x),x]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1][0].localeCompare(b[1][0])).slice(0,8).map(x=>x[1]);
+}
+function closeP(){pfld=null;pbox.remove()}
+function showP(f){
+  const h=findP(f.value);if(!h.length)return closeP();
+  pfld=f;pbox.innerHTML=h.map(x=>`<button type="button" data-pn="${esc(x[0])}" data-pw="${esc(x[1])}">${esc(x[0])}<span class="hint">${esc((x[2]?'#'+x[2]+' · ':'')+(x[1]||tr('pnew')))}</span></button>`).join('');
+  f.parentElement.append(pbox);pbox.scrollTop=0;
+}
+const isNm=e=>e.id==='name'||e.dataset?.m==='name',mateOf=f=>f.id==='name'?[d,$('wid')]:[d.more[f.dataset.n],$('m-wid-'+f.dataset.n)];
+/* a WCA ID that came with a picked name goes when that name is changed, so it cannot stay with another person */
+$('log').addEventListener('input',e=>{const f=e.target;if(!isNm(f))return;
+  const[to,wid]=mateOf(f);if(f.fromList&&to.wid===f.fromList){wid.value=to.wid='';keep()}f.fromList='';showP(f)});
+$('log').addEventListener('keydown',e=>{if(!pfld||!pfld.parentElement.contains(e.target))return;
+  if(e.key==='Escape'){pfld.focus();closeP()}else if(e.key==='Enter'&&isNm(e.target)){e.preventDefault();pbox.querySelector('button').click()}});
+pbox.addEventListener('mousedown',e=>e.preventDefault());
+pbox.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!pfld)return;e.stopPropagation();
+  const f=pfld,[to,wid]=mateOf(f);
+  f.value=to.name=ROMAN(b.dataset.pn);wid.value=to.wid=f.fromList=b.dataset.pw;f.focus();closeP();changed()});
+for(const t of['focusin','pointerdown'])document.addEventListener(t,e=>{if(pfld&&!pfld.parentElement.contains(e.target))closeP()});
 $('wform').addEventListener('submit',e=>{e.preventDefault();getW()});
 $('wres').addEventListener('click',e=>{
   const i=e.target.closest('button')?.dataset.c,c=i&&[...W.fut,...W.past].find(x=>x.id===i);if(!c)return;
   const has=wfind(c);
   if(has){L.cur=has;cmode='';wtie(has,c)}else newComp(c.name,c);
   if(d.id){d=blank();fill()}flt='all';wn++;W=null;commit();counts(true);$('comp').focus();toast(tr(has?'wsw':'wadd',L.items[L.cur].name))});
-$('cdel').addEventListener('click',()=>{const n=incs().length;remove([L.cur,...Object.keys(L.items).filter(i=>['inc','tally'].includes(L.items[i].kind)&&L.items[i].comp===L.cur)],tr('t8',n))});
+/* a competition with something in it is deleted only after a second press */
+let delId='';
+const delComp=()=>{const n=incs().length;cmode='';remove([L.cur,...Object.keys(L.items).filter(i=>['inc','tally'].includes(L.items[i].kind)&&L.items[i].comp===L.cur)],tr('t8',n))};
+const paintAsk=()=>{const n=incs().length,m=tallies().reduce((a,v)=>a+v.n,0);$('caskt').textContent=tr('dq',L.items[L.cur]?.name||'')+' '+[n&&tr('dq1',n),m&&tr('dq2',m)].filter(Boolean).join(', ')};
+$('cdel').addEventListener('click',()=>{if(!incs().length&&!tallies().length)return delComp();delId=L.cur;cmode='del';render();$('cno').focus()});
+$('cyes').addEventListener('click',()=>{delComp();if(!cmode)$('comp').focus()});
+const delNo=()=>{cmode='';render();$('cdel').focus()};
+$('cno').addEventListener('click',delNo);
+$('cask').addEventListener('keydown',e=>{if(e.key==='Escape')delNo()});
 for(const[k,i]of[['name','oname'],['link','olink'],['time','otime']])$(i).addEventListener('change',e=>{L.opt[k]=e.target.checked;keep();render()});
 async function copy(t){
   try{await navigator.clipboard.writeText(t);return toast(tr('t9'))}catch{}

@@ -6,6 +6,8 @@ Entries are saved only in the browser that you use. They are not sent to a serve
 
 To add a competition, type its name, or enter your WCA ID and pick from the competitions that you are a Delegate for. No sign-in is needed. The list comes from the public WCA API, so it has only announced competitions and works only for current Delegates. For a competition picked this way, the buttons of events that it does not hold are turned off; opening Add again takes any change to its events. Your WCA ID is kept in the browser and sent to the WCA website when the list loads; your entries are not.
 
+For these competitions the page also loads the public list of competitors. In the Competitor field, type part of a name, the start of a WCA ID, or the competitor number to fill in the name and WCA ID. The list is saved in the browser for use with no connection, is loaded again after 12 hours, and is not part of the backup.
+
 - `index.html`: the whole app, with no build step
 - `sw.js`: saves the page on the device, so that it opens with no connection after the first visit
 - `regs.json`: numbers and texts of the WCA Regulations and Guidelines, version of April 1, 2026
