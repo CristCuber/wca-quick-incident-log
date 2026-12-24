@@ -8,6 +8,10 @@ To add a competition, type its name, or enter your WCA ID and pick from the comp
 
 For these competitions the page also loads the public list of competitors. In the Competitor field, type part of a name, the start of a WCA ID, or the competitor number to fill in the name and WCA ID. The list is saved in the browser for use with no connection, is loaded again after 12 hours, and is not part of the backup.
 
+The form also turns off rounds and attempts that the picked event does not have; the last round of an event is Final. When the competition has its groups on the WCA website, the group is filled in for the picked competitor and round. A group typed by hand is not changed.
+
+Delegates of the same competition can put their logs together: one makes a backup and the other restores it. Incidents are merged and counts are added up, and restoring the same file again adds nothing.
+
 - `index.html`: the whole app, with no build step
 - `sw.js`: saves the page on the device, so that it opens with no connection after the first visit
 - `regs.json`: numbers and texts of the WCA Regulations and Guidelines, version of April 1, 2026
