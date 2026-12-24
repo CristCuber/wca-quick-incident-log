@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>WCA incident log</title>
+<meta name="description" content="Incident logger in English or Thai for WCA (World Cube Association) Delegates. Switch language, pick the event, round and attempt, describe what happened, attach regulation numbers, then copy finished Markdown into the Incidents section of the Delegate report. A quick counter tallies common incidents by tapping, grouped under subheadings. Blue header, cube-sticker event tiles, form beside a list and report preview. Also known as: competition incident tracker, delegate report helper, speedcubing notes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Kanit:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@cubing/icons@3.0.5/dist/lib/@cubing/icons/cubing-icons.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#11141b);--ink:light-dark(#12151c,#f1f3f7);--soft:light-dark(#555c6b,#a9b0bf);--line:light-dark(#c9cdd6,#3a4150);--fill:light-dark(#eff0f3,#1d222d);
+--tile:light-dark(#12151c,#262c39);--blue:light-dark(#0b49b5,#0d3f98);--link:light-dark(#0b49b5,#8db4ff);--yel:#ffd60a;--red:light-dark(#c3161c,#ff8a85)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Kanit,"Noto Sans Thai",sans-serif;font-weight:600;line-height:1.15;margin:0}
+h1{font-size:clamp(28px,5vw,40px)}h2{font-size:24px}
+p{margin:0}
+header{background:var(--blue);color:#fff;padding:24px max(4vw,16px) 26px}
+.in{max-width:1240px;margin:auto}
+.top{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;justify-content:space-between}
+#sync{font-size:14px}
+.tr{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.lang{display:flex}.lang button{background:transparent;border-color:#ffffff99;color:#fff;border-radius:6px 0 0 6px;font-size:15px}.lang button+button{border-radius:0 6px 6px 0;border-left:0}.lang [aria-pressed=true]{background:#fff;color:#0b49b5;font-weight:600}
+.comp{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.comp select,.comp input{flex:1 1 220px;max-width:460px;border-color:#fff}
+.comp button{background:transparent;color:#fff;border-color:#ffffff99}
+.comp .go{background:var(--yel);color:#12151c;border-color:var(--yel)}
+main{display:grid;gap:44px;padding:28px max(4vw,16px) 64px}
+@media(min-width:960px){main .cols{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:56px;align-items:start}}
+@media(min-width:960px){#go{display:none}}
+@media(max-width:959px){.right{margin-top:52px}}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
+button:hover{border-color:currentColor}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px;box-shadow:0 0 0 2px #12151c}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+textarea{resize:vertical;display:block}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--link);flex:none;margin:0}
+::placeholder{color:var(--soft);opacity:1}
+fieldset{border:0;padding:0;margin:22px 0 0}
+legend,.lab{font-weight:600;padding:0;margin-bottom:8px;display:block}
+.hint{font-size:14px;color:var(--soft)}
+.evs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:var(--tile);padding:4px;border-radius:8px}
+.evs button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:66px;padding:6px 2px;border:0;border-radius:5px;background:#fff;color:#12151c;font-size:13px;line-height:1.1;font-weight:500}
+.evs button[aria-pressed=false]:hover{background:#dfe6f5}
+.evs i{font-size:27px;line-height:1;font-style:normal}
+.evs [aria-pressed=true]{background:var(--yel)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;margin-top:22px}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-width:44px;padding:6px 12px;font-size:15px}
+.chips [aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:#12151c;font-weight:600}
+.chips+textarea,.chips+input{margin-top:10px}
+.dest{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.dest button{grid-column:span 2}.dest button:nth-child(n+4){grid-column:span 3}
+@media(max-width:620px){.dest button{grid-column:span 3!important}.dest button:nth-child(3){grid-column:span 6!important}}
+.dest button{text-align:start;display:grid;align-content:start;padding:10px 12px;line-height:1.35;font-weight:600}
+.dest small{font-size:13px;font-weight:400}
+.dest [aria-pressed=true],.tag{color:#12151c}
+[data-t=note][aria-pressed=true],.tag[data-t=note]{background:var(--yel);border-color:var(--yel)}
+[data-t=common][aria-pressed=true],.tag[data-t=common]{background:#ff9233;border-color:#ff9233}
+[data-t=fb][aria-pressed=true],.tag[data-t=fb]{background:#0b49b5;border-color:#0b49b5;color:#fff}
+[data-t=wic][aria-pressed=true],.tag[data-t=wic]{background:#c3161c;border-color:#c3161c;color:#fff}
+[data-t=skip][aria-pressed=true],.tag[data-t=skip]{background:var(--soft);border-color:var(--soft);color:var(--bg)}
+.more{background:var(--fill);padding:14px 16px;border-radius:6px;margin-top:8px;display:grid;gap:12px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}
+.checks{display:flex;flex-wrap:wrap;gap:0 24px}
+#hits{border:1.5px solid var(--line);border-top:0;border-radius:0 0 6px 6px;max-height:290px;overflow-y:auto}
+#hits button{display:block;width:100%;text-align:start;border:0;border-radius:0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45;padding:9px 12px}
+#hits button:hover{background:var(--fill)}
+.reg{display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:12px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}
+.reg b,#hits b{font-size:16px;color:var(--link);margin-inline-end:6px}
+.reg button,.x{padding:0;border:0;background:none;width:44px;font-size:20px}
+.save{position:sticky;bottom:0;background:var(--bg);display:flex;gap:8px;padding:12px 0;margin-top:20px;border-top:1.5px solid var(--line);z-index:2}
+.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.save .pri{flex:1;min-height:52px;font-size:18px}
+.lh{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.tabs{display:grid;grid-template-columns:1fr 1fr;margin-bottom:24px}.tabs button{min-height:50px;font-weight:600;border-radius:6px 0 0 6px}.tabs button+button{border-radius:0 6px 6px 0;border-left:0}.tabs [aria-pressed=true]{background:var(--tile);color:#fff;border-color:var(--tile)}
+h3{font:600 18px/1.3 Kanit,"Noto Sans Thai",sans-serif;margin:24px 0 8px}
+.qb{display:flex;gap:6px;margin-bottom:8px}.qb :disabled{opacity:.4;cursor:default}.th{display:flex;gap:14px;align-items:center;justify-content:space-between;margin:14px 0 0}.th h3{margin:0}.th button{flex:none}
+.tl{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:6px;margin-top:6px}
+.tl .inc{display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:start;min-height:52px;line-height:1.35}.tl .inc b{font:600 24px/1 Kanit,sans-serif}.tl .on{background:var(--yel);border-color:var(--yel);color:#12151c}
+.tl button+button{padding:0;font-size:22px}.tl span{align-self:center}
+.te{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:6px;margin-top:26px}.te+.tl,.ta{margin-top:10px}.ta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}.ta.nt{grid-template-columns:minmax(0,1fr) 84px auto;margin-top:32px}
+.pp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px;margin-top:14px}
+#jump{margin-top:14px}#jump b{margin-inline-start:4px}h3,.te{scroll-margin-top:12px}.ta{margin-top:8px}
+#q{margin-top:14px}#flt{margin-top:8px}
+.item{padding:14px 0;border-bottom:1px solid var(--line)}
+.item .m{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:14px;color:var(--soft)}
+.tag{font-size:13px;font-weight:600;padding:1px 8px;border-radius:4px}
+.item strong{display:block;margin-top:5px}
+.item p{white-space:pre-wrap;overflow-wrap:anywhere}
+.item .b{display:flex;gap:6px;margin-top:6px}
+.item .b button{font-size:14px}
+.empty{background:var(--fill);border-radius:6px;padding:20px;margin-top:14px}
+.rep{margin-top:48px}
+pre{margin:12px 0 0;background:var(--fill);border-radius:6px;padding:16px;font:14px/1.6 ui-monospace,Menlo,Consolas,"IBM Plex Sans Thai",monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:460px;overflow-y:auto}
+.warn{color:var(--red);font-weight:500;margin-top:10px}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
+.fld b{font-size:20px}
+a{color:var(--link)}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;display:flex;gap:14px;align-items:center;z-index:9;width:max-content;max-width:calc(100vw - 32px)}
+#toast button{background:none;border-color:currentColor;flex:none}
+footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:16px}
+</style></head><body>
+<header><div class="in">
+<div class="top"><h1 data-i="h1">Incident log</h1><span class="tr"><span id="sync" role="status">Connecting…</span><span class="lang" role="group" aria-label="ภาษา / Language"><button type="button" data-lang="th" lang="th" aria-pressed="false">ไทย</button><button type="button" data-lang="en" lang="en" aria-pressed="true">English</button></span></span></div>
+<div class="comp" id="cview"><select id="comp" aria-label="Competition" data-a="comp"></select><button id="cadd" data-i="cadd">Add</button><button id="cren" data-i="cren">Rename</button><button id="cdel" data-i="cdel">Delete</button></div>
+<form class="comp" id="cform" hidden><input id="cname" aria-label="Competition name" data-a="cn1" placeholder="Competition name" data-p="cn2" autocomplete="off"><button class="go" data-i="ok">Save</button><button type="button" id="ccancel" data-i="cancel">Cancel</button></form>
+</div></header>
+<main><div class="in cols" style="width:100%">
+<div class="left">
+<div class="tabs" role="group"><button id="tabf" aria-pressed="true" data-i="tabf">Log details</button><button id="tabq" aria-pressed="false" data-i="tabq">Quick count</button></div>
+<section id="count" aria-labelledby="qh" hidden><div class="lh"><h2 id="qh" data-i="qh">Count common incidents</h2><div class="qb"><button id="qc" type="button" data-i="ca">Clear all</button><button id="qe">Edit list</button></div></div><p class="hint" data-i="qn">Tap a line to add 1. Lines at 0 stay out of the report.</p><div class="more" id="wbar" hidden></div><div class="chips" id="jump" role="group" aria-label="Go to subheading" data-a="jump"></div><div id="tops"></div></section>
+<section id="log" aria-labelledby="fh">
+<h2 id="fh">New incident</h2>
+<fieldset style="margin-top:16px"><legend data-i="ev">Event</legend><div class="evs" id="evs"></div></fieldset>
+<div class="row">
+<div><span class="lab" data-i="rd">Round</span><div class="chips" id="rds"></div></div>
+<div><span class="lab">Attempt</span><div class="chips" id="ats"></div></div>
+<div><label class="lab" for="name" data-i="nm">Competitor</label><input id="name" data-k="name" autocomplete="off"></div>
+<div><label class="lab" for="wid">WCA ID</label><input id="wid" data-k="wid" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" placeholder="Leave blank for newcomers" data-p="widp"><p class="hint" id="widw" hidden data-i="widw">Usually a 4-digit year, 4 letters, then 2 digits</p></div>
+<div><label class="lab" for="grp" data-i="grp">Group</label><input id="grp" data-k="grp" autocomplete="off" placeholder="e.g. 2" data-p="grpp"></div>
+<div><label class="lab" for="when" data-i="when">Time of incident</label><input id="when" data-k="when" type="datetime-local"><p class="hint" data-i="whenh">Blank = the time you save</p></div>
+</div>
+<div id="more"></div><button type="button" id="addp" data-i="addp" style="margin-top:12px">Add another competitor</button>
+<fieldset><legend data-i="what">What happened</legend><div class="chips" id="pres"></div>
+<textarea id="what" data-k="what" rows="4" aria-label="What happened" data-a="whata" placeholder="Tap a topic above to add a sentence, then write the details" data-p="whatp"></textarea></fieldset>
+<fieldset><legend data-i="act">Decision</legend><div class="chips" id="acts"></div>
+<textarea id="act" data-k="act" rows="2" aria-label="Decision" data-a="acta"></textarea></fieldset>
+<fieldset><label class="lab" for="rq" data-i="reg">Related regulations</label><input id="rq" autocomplete="off" placeholder="Type a number such as 11e, or a word such as timer" data-p="regp"><div id="hits" hidden></div><div id="regs"></div></fieldset>
+<fieldset><legend data-i="dest">Where it goes</legend><div class="dest" id="dest"></div>
+<div class="more" id="mcm" hidden><div><span class="lab" data-i="top">Subheading</span><div class="chips" id="topc"></div></div><p class="hint" data-i="topn">Written as one line, such as D1. Name(WCA ID), 5x5x5, 2nd round, 4th attempt: details. Regulation numbers are left out, and details are optional.</p></div>
+<div class="more" id="mfb" hidden><div class="checks"><label class="chk"><input type="checkbox" id="wrc"><span data-i="wrc">From the WRC (regulations)</span></label><label class="chk"><input type="checkbox" id="wic"><span data-i="wic">From the WIC (conduct)</span></label></div>
+<p class="hint" id="wicn" data-i="wicn">For WIC incidents the name and WCA ID are left out of the report. Keep it brief and send the WIC the details separately. If it involves a WCA Volunteer or is sensitive, choose "Send to WIC privately".</p>
+<div><label class="lab" for="ask" data-i="ask">Your question</label><input id="ask" data-k="ask" autocomplete="off"></div></div>
+<p class="more hint" id="mwic" hidden data-i="mwic">Never included in the text you copy into the report. Use it for sensitive matters such as harassment or assault, and for anything involving a WCA Volunteer.</p></fieldset>
+<label class="chk" style="margin-top:14px"><input type="checkbox" id="open"><span data-i="open">Needs follow-up</span></label>
+<div class="save"><button class="pri" id="save">Save incident</button><button id="clear">Clear</button><button id="go" data-i="go">Report</button></div>
+</section>
+</div>
+<div class="right">
+<section id="list" aria-labelledby="lh"><div class="lh"><h2 id="lh" data-i="list">Incidents</h2><span class="hint" id="cnt"></span></div>
+<input id="q" type="search" aria-label="Search" data-a="qa" placeholder="Search names, details, regulations" data-p="qp"><div class="chips" id="flt"></div><div id="items"></div></section>
+<section class="rep" id="report" aria-labelledby="rh"><div class="lh"><h2 id="rh" data-i="rep">For the Delegate report</h2><button class="pri" id="copy" data-i="copyi">Copy Incidents section</button></div>
+<div class="checks" style="margin-top:8px"><label class="chk"><input type="checkbox" id="oname"><span data-i="on">Competitor names</span></label><label class="chk"><input type="checkbox" id="olink"><span data-i="ol">Regulation links</span></label><label class="chk"><input type="checkbox" id="otime"><span data-i="ot">Times</span></label></div>
+<div id="warns"></div><pre id="out" tabindex="0" aria-label="Report text preview" data-a="outa"></pre>
+<div id="flds"></div></section>
+</div></div>
+<footer class="in" style="width:100%"><span data-i="f1">The WRC/WIC Feedback and Noteworthy headings match the WCA website form. Common Incidents is an extra section at the end. Regulations are from the</span> <a href="https://www.worldcubeassociation.org/regulations/">WCA Regulations</a> <span data-i="f2">version of April 1, 2026. This is not an official WCA tool.</span></footer>
+</main>
+<div id="toast" role="status" hidden><span></span><button hidden data-i="undo">Undo</button></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const T={"h1":["บันทึก incident","Incident log"],
+"comp":["การแข่งขัน","Competition"],
+"cadd":["เพิ่มงาน","Add"],
+"cren":["เปลี่ยนชื่อ","Rename"],
+"cdel":["ลบงาน","Delete"],
+"ok":["ตกลง","Save"],
+"cancel":["ยกเลิก","Cancel"],
+"cn1":["ชื่อการแข่งขัน","Competition name"],
+"cn2":["ชื่อการแข่งขัน","Competition name"],
+"ev":["รายการแข่ง","Event"],
+"rd":["รอบ","Round"],
+"nm":["ชื่อผู้แข่งขัน","Competitor"],
+"widp":["ว่างได้ถ้าเป็นมือใหม่","Leave blank for newcomers"],
+"widw":["รูปแบบปกติคือ ปี 4 หลัก ตัวอักษร 4 ตัว เลข 2 หลัก","Usually a 4-digit year, 4 letters, then 2 digits"],
+"grp":["กลุ่ม","Group"],
+"grpp":["เช่น 2","e.g. 2"],
+"when":["เวลาเกิดเหตุ","Time of incident"],
+"whenh":["เว้นว่าง = เวลาที่กดบันทึก","Blank = the time you save"],
+"what":["เกิดอะไรขึ้น","What happened"],
+"whata":["เกิดอะไรขึ้น","What happened"],
+"whatp":["กดหัวข้อด้านบนเพื่อเติมประโยคภาษาอังกฤษ แล้วเขียนรายละเอียดต่อ","Tap a topic above to add a sentence, then write the details"],
+"act":["ตัดสินอย่างไร","Decision"],
+"acta":["ตัดสินอย่างไร","Decision"],
+"reg":["ข้อกฎที่เกี่ยวข้อง","Related regulations"],
+"regp":["พิมพ์เลขข้อ เช่น 11e หรือคำภาษาอังกฤษ เช่น timer","Type a number such as 11e, or a word such as timer"],
+"dest":["จะเอาไปไว้ตรงไหน","Where it goes"],
+"wrc":["ขอจาก WRC (กฎ)","From the WRC (regulations)"],
+"wic":["ขอจาก WIC (ความประพฤติ)","From the WIC (conduct)"],
+"wicn":["เรื่องที่ขอ WIC จะตัดชื่อและ WCA ID ออกจากรายงานให้ เขียนสั้น ๆ แล้วส่งรายละเอียดให้ WIC ต่างหาก ถ้าเกี่ยวกับอาสาสมัครของ WCA หรือเป็นเรื่องอ่อนไหว ให้เลือก \"ส่ง WIC เอง\"","For WIC incidents the name and WCA ID are left out of the report. Keep it brief and send the WIC the details separately. If it involves a WCA Volunteer or is sensitive, choose \"Send to WIC privately\"."],
+"ask":["คำถามที่อยากถาม","Your question"],
+"mwic":["จะไม่อยู่ในข้อความที่คัดลอกไปใส่รายงานเลย ใช้กับเรื่องอ่อนไหว เช่น การคุกคามหรือทำร้าย และทุกเรื่องที่เกี่ยวกับอาสาสมัครของ WCA","Never included in the text you copy into the report. Use it for sensitive matters such as harassment or assault, and for anything involving a WCA Volunteer."],
+"open":["ยังต้องตามต่อ","Needs follow-up"],
+"go":["รายงาน","Report"],
+"list":["รายการ","Incidents"],
+"qa":["ค้นหา","Search"],
+"qp":["ค้นหาชื่อ รายละเอียด ข้อกฎ","Search names, details, regulations"],
+"rep":["ใส่ใน Delegate report","For the Delegate report"],
+"copyi":["คัดลอกช่อง Incidents","Copy Incidents section"],
+"on":["ใส่ชื่อผู้แข่งขัน","Competitor names"],
+"ol":["ลิงก์ข้อกฎ","Regulation links"],
+"ot":["ใส่เวลา","Times"],
+"outa":["ตัวอย่างข้อความในรายงาน","Report text preview"],
+"f1":["หัวข้อ WRC/WIC Feedback และ Noteworthy ตรงกับแบบฟอร์มของเว็บ WCA ส่วน Common Incidents เพิ่มเข้ามาต่อท้าย ข้อกฎมาจาก","The WRC/WIC Feedback and Noteworthy headings match the WCA website form. Common Incidents is an extra section at the end. Regulations are from the"],
+"f2":["ฉบับ 1 เมษายน 2026 หน้านี้ไม่ใช่เครื่องมือทางการของ WCA","version of April 1, 2026. This is not an official WCA tool."],
+"undo":["เลิกทำ","Undo"],
+"none":["ไม่ระบุ","None"],
+"s1":["พื้นที่เก็บเต็ม ยังอยู่ในเครื่องนี้","Storage full, kept on this device"],
+"s2":["บันทึกในบัญชีแล้ว","Saved to your account"],
+"s3":["ยังไม่ได้บันทึกถาวร คัดลอกรายงานเก็บไว้ก่อน","Not saved permanently, copy the report to keep it"],
+"s4":["เก็บในเบราว์เซอร์นี้เท่านั้น","Kept in this browser only"],
+"s5":["อยู่ในเครื่องแล้ว รอซิงก์","On this device, waiting to sync"],
+"s6":["กำลังเชื่อมต่อ…","Connecting…"],
+"all":["ทั้งหมด","All"],
+"fu":["ต้องตามต่อ","Follow-up"],
+"n":["{0} รายการ","{0} logged"],
+"emp":["ยังไม่มี incident ในงานนี้ จดจากแบบฟอร์มแล้วจะมาอยู่ตรงนี้ พร้อมเลขข้อที่ใช้ในรายงาน","No incidents for this competition yet. Those you log in the form appear here with the number used in the report."],
+"noev":["ไม่ระบุรายการแข่ง","No event given"],
+"dc":["ตัดสิน","Decision"],
+"rg":["ข้อกฎ","Regulations"],
+"edit":["แก้ไข","Edit"],
+"done":["ปิดเรื่อง","Resolve"],
+"del":["ลบ","Delete"],
+"nomatch":["ไม่พบรายการที่ตรง","Nothing matches"],
+"w1":["ข้อ {0} ขอ WIC แต่อาจยังมีชื่อผู้แข่งขันในเนื้อความ","{0}: for the WIC, but the text may still name the competitor"],
+"w2":["ข้อ {0} ยังไม่ได้เลือกว่าขอจาก WRC หรือ WIC","{0}: choose WRC or WIC"],
+"w3":["ข้อ {0} ยังต้องตามต่อ","{0}: still needs follow-up"],
+"w4":["ข้อ {0} ยังไม่มีรายละเอียด","{0}: no description yet"],
+"w5":["ข้อ {0} ยังมีข้อความภาษาไทย","{0}: still contains Thai text"],
+"cp":["คัดลอก","Copy"],
+"f3":["ติ๊กขอ feedback จาก WRC แล้วใส่ในช่อง Incidents Needing WRC Feedback","Tick the WRC feedback box, then paste into Incidents Needing WRC Feedback"],
+"f4":["ติ๊กขอ feedback จาก WIC แล้วใส่ในช่อง Incidents Needing WIC Feedback","Tick the WIC feedback box, then paste into Incidents Needing WIC Feedback"],
+"f5":["ไม่อยู่ในรายงาน ส่งอีเมลถึง integrity@worldcubeassociation.org","Not in the report. Email it to integrity@worldcubeassociation.org"],
+"f6":["{0} เรื่องสำหรับ WIC","{0} for the WIC"],
+"h3":["แก้ไข incident","Edit incident"],
+"h2":["จด incident ใหม่","New incident"],
+"sv2":["บันทึกการแก้ไข","Save changes"],
+"sv":["บันทึก incident","Save incident"],
+"clr":["ล้าง","Clear"],
+"rm":["เอาข้อ {0} ออก","Remove {0}"],
+"nr":["ไม่พบข้อกฎที่ตรง","No matching regulation"],
+"nl":["โหลดข้อกฎไม่ได้ พิมพ์เลขข้อแล้วกด Enter","Regulations did not load. Type the number and press Enter"],
+"t1":["เขียนก่อนว่าเกิดอะไรขึ้น","Write what happened first"],
+"t2":["การแข่งขันไม่ระบุชื่อ","Unnamed competition"],
+"t3":["แก้ไขแล้ว","Changes saved"],
+"t4":["บันทึกแล้ว","Saved"],
+"t5":["ล้างแบบฟอร์มแล้ว","Form cleared"],
+"t6":["ลบแล้ว","Deleted"],
+"t7":["พักร่างเดิมไว้","Your draft was set aside"],
+"t8":["ลบงานนี้และข้อมูลทั้งหมดในงานแล้ว ({0} incident)","Deleted this competition and everything in it ({0} incidents)"],
+"t9":["คัดลอกแล้ว","Copied"],
+"t10":["คัดลอกอัตโนมัติไม่ได้ เลือกข้อความไว้ให้แล้ว","Could not copy. The text is selected for you"],
+"tabf":["จดรายละเอียด","Log details"],
+"tabq":["นับจำนวน","Quick count"],
+"qh":["นับ common incident","Count common incidents"],
+"qn":["แตะที่บรรทัดเพื่อเพิ่ม 1 บรรทัดที่เป็น 0 จะไม่ขึ้นในรายงาน","Tap a line to add 1. Lines at 0 stay out of the report."],
+"qe":["แก้หัวข้อ","Edit list"],
+"qd":["เสร็จ","Done"],
+"less":["ลด 1: {0}","Remove 1: {0}"],
+"ln":["เพิ่มบรรทัด","New line"],
+"wq":["ยอด {0} จาก widget ใส่ในงานไหน", "Widget total: {0}. Add it to which competition?"],
+"wd":["รับยอดจาก widget แล้ว: {0}", "Counts received from the widget: {0}"],
+"ws":["ยอดจาก widget ตรงกันแล้ว", "Already up to date with the widget"],
+"ca":["ล้างทั้งหมด","Clear all"],
+"ct":["ล้าง","Clear"],
+"ctl":["ล้างยอด {0}","Clear counts: {0}"],
+"cad":["ล้างยอดทุกหัวข้อแล้ว","All counts cleared"],
+"ctd":["ล้างยอด {0} แล้ว","{0} cleared"],
+"own":["เพิ่มเอง นับเป็น 1 เลย","Add your own, counts as 1"],
+"jump":["ไปที่หัวข้อ","Go to subheading"],
+"addl":["เพิ่ม","Add"],
+"tn":["ชื่อหัวข้อย่อย","Subheading"],
+"tc":["ตัวย่อ","Code"],
+"tnew":["หัวข้อย่อยใหม่","New subheading"],
+"rmt":["ลบหัวข้อ","Remove subheading"],
+"used":["งานนี้ยังมีรายการในหัวข้อนี้ ลบหรือย้ายก่อน","This competition still has entries here. Remove or move them first"],
+"dup":["ตัวย่อนี้ใช้แล้ว","That code is already used"],
+"rmd":["เอาออกแล้ว","Removed"],
+"top":["หัวข้อย่อย","Subheading"],
+"oth":["อื่น ๆ","Other"],
+"topn":["ในรายงานจะเป็นบรรทัดเดียว เช่น D1. ชื่อ(WCA ID), 5x5x5, 2nd round, 4th attempt: รายละเอียด ไม่ใส่เลขข้อกฎ และเว้นรายละเอียดได้","Written as one line, such as D1. Name(WCA ID), 5x5x5, 2nd round, 4th attempt: details. Regulation numbers are left out, and details are optional."],
+"addp":["เพิ่มผู้แข่งขันอีกคน","Add another competitor"],
+"pn":["ชื่อคนที่ {0}","Competitor {0}"],
+"pa":["Attempt (ถ้าต่าง)","Attempt, if different"],
+"same":["attempt เดียวกัน","Same attempt"],
+"pr":["เอาออก","Remove"],
+"t11":["เลือกรายการแข่งหรือใส่ชื่อก่อน","Pick an event or enter a name first"]};
+let lang='en';const lx=v=>Array.isArray(v)?v[lang==='th'?0:1]:v,tr=(k,v)=>lx(T[k]).replace('{0}',v);
+const EV=[['333','3x3x3 Cube','3x3'],['222','2x2x2 Cube','2x2'],['444','4x4x4 Cube','4x4'],['555','5x5x5 Cube','5x5'],['666','6x6x6 Cube','6x6'],['777','7x7x7 Cube','7x7'],['333bf','3x3x3 Blindfolded','3BLD'],['333fm','3x3x3 Fewest Moves','FMC'],['333oh','3x3x3 One-Handed','OH'],['clock','Clock','Clock'],['minx','Megaminx','Mega'],['pyram','Pyraminx','Pyra'],['skewb','Skewb','Skewb'],['sq1','Square-1','Sq-1'],['444bf','4x4x4 Blindfolded','4BLD'],['555bf','5x5x5 Blindfolded','5BLD'],['333mbf','3x3x3 Multi-Blind','MBLD']];
+const EN=Object.fromEntries(EV.map(e=>[e[0],e[1]]));
+const RD=[['1','1'],['2','2'],['3','3'],['f','Final']],AT=['1','2','3','4','5','E1','E2'];
+const PRE=[
+[['Scramble ผิด','Wrong scramble'],'The puzzle was scrambled incorrectly.',['4g']],
+[['Timer ผิดปกติ','Timer malfunction'],'The timer malfunctioned during the attempt.',['11a3','A6b2']],
+[['ถูกรบกวน','Interference'],'The competitor was interfered with during the attempt.',['11a2','11e']],
+[['เจ้าหน้าที่ทำผิดขั้นตอน','Official error'],'An official did not follow the correct procedure.',['11a1','11e']],
+[['ลูกหลุดหรือบิด','Pop or twist'],'A puzzle defect occurred during the attempt.',['5b']],
+[['+2 หรือ DNF','+2 or DNF'],'It was unclear whether the puzzle should be ruled solved, +2 or DNF.',['10e','10f']],
+[['Inspection เกินเวลา','Inspection overrun'],'The competitor exceeded the inspection time.',['A4d1','A4d2']],
+[['แตะลูกหลังหยุดเวลา','Touched puzzle after stop'],'The competitor touched the puzzle after stopping the timer.',['A6e']],
+[['ใบคะแนนหรือลายเซ็น','Score sheet or signature'],'There was a problem with the score sheet.',['A7c']],
+[['สิ่งของต้องห้าม','Object not permitted'],'The competitor used an object that is not permitted during the attempt.',['2i2']],
+[['โต้แย้งคำตัดสิน','Disputed ruling'],'The competitor disputed the ruling.',['2n']],
+[['ความประพฤติ','Conduct'],'There was a conduct issue at the competition.',['2k'],'wic']];
+const ACT=[[['ให้ extra','Extra granted'],'Extra granted.',['11e']],[['ให้ provisional extra','Provisional extra'],'Provisional extra granted.',['11e3']],[['ไม่ให้ extra','No extra'],'No extra granted.'],['+2','+2 penalty.'],['DNF','DNF.'],[['ผลคงเดิม','Result stands'],'Result stands.'],[['ตักเตือน','Warning'],'Warning given.']];
+const IN=['ลงรายงาน','In the report'],OUT=['ไม่ลงรายงาน','Not in the report'];
+const DE=[['note','Noteworthy',IN],['common','Common incident',IN],['fb',['ขอ feedback','Needs feedback'],['ลงรายงาน ถาม WRC/WIC','In the report, asks WRC/WIC']],['wic',['ส่ง WIC เอง','Send to WIC privately'],OUT],['skip',['เก็บไว้ดูเอง','Keep for myself'],OUT]];
+const DN=Object.fromEntries(DE.map(d=>[d[0],d[1]]));
+const REGURL='https://www.worldcubeassociation.org/regulations/#';
+const blank=()=>({id:'',ev:'',rd:'',att:'',name:'',wid:'',grp:'',when:'',what:'',act:'',regs:[],dest:'note',wrc:true,wic:false,ask:'',open:false,topic:'',more:[]});
+/* subheadings of Common Incidents: these defaults, overridden by saved 'topic' documents */
+const TOP=[
+['judge',"Judge's mistake",'JM',["Stopwatch didn't work",'Accidentally reveal','Lift up cover when competitor was not ready','Forgot to reset timer'],
+['Forgot to start stopwatch','Forgot to call 8 or 12 seconds','Touched the puzzle before ruling the result','Reset timer before recording the result','Recorded the wrong time','Recorded the result in the wrong attempt','Forgot to sign the score sheet','Missed a penalty']],
+['a7g','A7g','A7g',['Lift up cover by themself'],
+['Started the timer incorrectly','Stopped the timer incorrectly','Went over inspection time','Touched the puzzle after stopping the timer','Reset timer before the result was recorded']],
+['timer','Timer Malfunction','TM',['Ran out of battery'],
+['Timer did not start','Timer did not stop','Timer stopped during the solve','Timer reset by itself','Timer turned off during the solve','Sensor did not respond','Display did not work']],
+['dist','Distraction','D',[],
+['Noise from the audience','Noise from other competitors','Announcement during the solve','Camera flash','Someone bumped the table','Puzzle or object fell nearby','Judge distracted the competitor','Lights went out']],
+['swap','Cube Swap','CS',[],
+['Noticed before the attempt started','Noticed during inspection','Noticed during the solve','Noticed after the solve']]];
+const PT={1:'timer',2:'dist',3:'judge'};
+const uidgen=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const KEY='wca-incident-log';
+const fresh=()=>({uid:null,items:{},dirty:{},cur:'',draft:null,opt:{name:true,link:true,time:false}});
+let L=fresh(),lsOK=true,d=blank(),flt='all',R=[],RT={},col=null,phase='wait',busy=false,rev=0,undo=null,tt,cmode='',retry;
+const pushed={};
+const load=k=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&v.items?{...fresh(),...v,opt:{...fresh().opt,...v.opt}}:null}catch{return null}};
+const keep=()=>{L.draft=d;try{localStorage.setItem(KEY,JSON.stringify(L));lsOK=true}catch{lsOK=false}};
+
+const pad=n=>String(n).padStart(2,'0');
+const toInput=iso=>{const t=new Date(iso);return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}T${pad(t.getHours())}:${pad(t.getMinutes())}`};
+const comps=()=>Object.entries(L.items).filter(([,v])=>v.kind==='comp').sort((a,b)=>a[1].at<b[1].at?1:-1);
+const incs=()=>Object.entries(L.items).filter(([,v])=>v.kind==='inc'&&v.comp===L.cur).map(([id,v])=>({...blank(),...v,id})).sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:a.id<b.id?-1:1);
+
+const topics=()=>{const m=Object.fromEntries(TOP.map(([key,name,code,a,b],n)=>[key,{key,name,code,lines:[...a,...b],ord:n,hidden:false}]));
+  for(const v of Object.values(L.items))if(v.kind==='topic'){const ls=v.lines||[],add=v.v>=2?[]:TOP.find(t=>t[0]===v.key)?.[4]||[];m[v.key]={...v,lines:[...new Set([...ls,...add])]}}
+  return Object.values(m).sort((a,b)=>a.ord-b.ord)};
+const tallies=()=>Object.values(L.items).filter(v=>v.kind==='tally'&&v.comp===L.cur&&v.n>0);
+const tid=(k,x)=>{let a=5381,b=52711;for(const c of k+'|'+x){const n=c.codePointAt(0);a=Math.imul(a,33)^n;b=Math.imul(b,31)+n|0}return'n-'+L.cur+'-'+(a>>>0).toString(36)+(b>>>0).toString(36)};
+const saveTopic=(t,ch)=>{const{key,name,code,lines,ord,hidden}={...t,...ch};put('topic-'+key,{kind:'topic',v:2,key,name,code,lines,ord,hidden})};
+
+/* saving: this browser first, then the account's private store */
+const put=(id,v)=>{if(v)L.items[id]={...v,upd:Date.now()};else delete L.items[id];L.dirty[id]=++rev+':'+Date.now()};
+const commit=()=>{keep();render();flush()};
+async function flush(){
+  if(!col||busy)return;busy=true;clearTimeout(retry);
+  try{for(let id;(id=Object.keys(L.dirty)[0]);){
+    const mark=L.dirty[id],v=L.items[id];
+    if(v)await col.doc(id).set(JSON.parse(JSON.stringify(v)));else await col.doc(id).delete();
+    pushed[id]=Date.now();if(L.dirty[id]===mark)delete L.dirty[id];keep();
+  }phase='ok'}
+  catch(e){phase=['invalid_argument','revoked','not_granted'].includes(e?.code)?'local':e?.code==='quota_exceeded'?'full':'late';if(phase==='late')retry=setTimeout(flush,15000)}
+  busy=false;status();
+}
+function status(){
+  const n=Object.keys(L.dirty).length;
+  $('sync').textContent=phase==='full'?tr('s1'):phase==='ok'&&!n?tr('s2'):!lsOK?tr('s3'):phase==='local'?tr('s4'):phase==='late'||n&&phase==='ok'?tr('s5'):tr('s6');
+}
+function merge(snap){
+  if(snap.metadata.fromCache)return;
+  const seen={};let ch=false;
+  for(const s of snap.docs){seen[s.id]=1;if(L.dirty[s.id])continue;const v=s.data(),o=L.items[s.id];if(!o&&Date.now()-(pushed[s.id]||0)<1e4)continue;if(!o||(v.upd||0)>(o.upd||0)){L.items[s.id]=JSON.parse(JSON.stringify(v));ch=true}}
+  for(const id in L.items)if(!seen[id]&&!L.dirty[id]&&Date.now()-(pushed[id]||0)>1e4){delete L.items[id];ch=true}
+  if(phase!=='full')phase='ok';if(ch){keep();render()}else status();flush();if(!ready){ready=true;fromWidget()}
+}
+async function connect(){
+  const slow=setTimeout(()=>{if(phase==='wait'){phase='late';status()}},10000);
+  try{
+    const[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
+    const id=db&&user&&await user.id();
+    if(!id)return alone();
+    if(L.uid&&L.uid!==id){try{localStorage.setItem(KEY+':'+L.uid,JSON.stringify(L))}catch{}L=load(KEY+':'+id)||fresh();d=L.draft||blank();fill();render()}
+    L.uid=id;keep();col=db.collection('data/users/'+id);
+    col.onSnapshot(s=>{clearTimeout(slow);merge(s)},()=>alone());
+  }catch{alone()}
+}
+
+/* report */
+const thai=s=>/[\u0E00-\u0E7F]/.test(s),anon=i=>i.dest==='fb'&&i.wic;
+const ppl=i=>[{name:i.name,wid:i.wid,att:i.att},...i.more.map(m=>({...m,att:m.att||i.att}))].filter((m,n)=>!n||m.name.trim()||m.wid.trim());
+const scrub=(s,i)=>{for(const m of ppl(i))if(m.name.trim())s=s.split(m.name.trim()).join('the competitor');return s.replace(/\b\d{4}[A-Z]{4}\d{2}\b/g,'[WCA ID removed]')};
+const place=i=>[EN[i.ev],i.rd&&(i.rd==='f'?'Final':'Round '+i.rd),i.grp.trim()&&'Group '+i.grp.trim(),i.att&&(i.att[0]==='E'?'extra attempt '+i.att[1]:'attempt '+i.att)].filter(Boolean).join(', ');
+const stamp=iso=>new Date(iso).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const one=m=>[m.name.trim(),m.wid.trim()&&(m.name.trim()?`(${m.wid.trim()})`:m.wid.trim())].filter(Boolean).join(' ');
+const attn=a=>a[0]==='E'?'extra attempt '+a[1]:'attempt '+a;
+const who=i=>ppl(i).map(m=>one(m)+(m.att!==i.att?` (${attn(m.att)})`:'')).filter(Boolean).join(' and ');
+const nth=n=>n+({1:'st',2:'nd',3:'rd'}[n]||'th');
+/* one line per competitor, sharing the incident's number */
+const line=(no,i)=>{const o=L.opt,x=[i.what.trim(),i.act.trim()].filter(Boolean).join(' ').replace(/\s*\n\s*/g,' ');
+  return ppl(i).map((m,n,a)=>{const h=[o.name&&(m.name.trim()+(m.wid.trim()&&(m.name.trim()?`(${m.wid.trim()})`:m.wid.trim()))),(EN[i.ev]||'').replace(/ Cube$/,''),i.rd&&(i.rd==='f'?'Final round':nth(i.rd)+' round'),i.grp.trim()&&'group '+i.grp.trim(),m.att&&(m.att[0]==='E'?attn(m.att):nth(m.att)+' attempt'),o.time&&stamp(i.at)].filter(Boolean).join(', ');
+    return`${no}. `+[h,n===a.length-1&&x].filter(Boolean).join(': ')}).filter((l,n,a)=>a.indexOf(l)===n).join('\n')};
+function entry(no,i,full){
+  const hide=!full&&anon(i),o=L.opt,t=s=>hide?scrub(s.trim(),i):s.trim();
+  const head=[place(i),(full||o.time)&&stamp(i.at),!hide&&(full||o.name)&&who(i)].filter(Boolean).join(', ');
+  const parts=[(head?`**${head}:** `:'')+(t(i.what)||'(no description)')];
+  if(i.act.trim())parts.push('**Decision:** '+t(i.act));
+  if(i.regs.length)parts.push('**Regulations:** '+i.regs.map(r=>o.link&&!full?`[${r}](${REGURL}${r})`:r).join(', '));
+  if(!full&&i.dest==='fb'&&i.ask.trim())parts.push(`**Question for ${[i.wrc&&'WRC',i.wic&&'WIC'].filter(Boolean).join('/')||'WRC/WIC'}:** `+t(i.ask));
+  const ind=/^\d/.test(no)?' '.repeat(no.length+1):'';
+  return no+' '+parts.join('\n\n').split('\n').map((l,n)=>n&&l?ind+l:l).join('\n');
+}
+function build(){
+  const all=incs(),fb=all.filter(i=>i.dest==='fb'),nt=all.filter(i=>i.dest==='note'),cm=all.filter(i=>i.dest==='common'),pv=all.filter(i=>i.dest==='wic'),no={};
+  fb.forEach((i,n)=>no[i.id]=`A${n+1}`);nt.forEach((i,n)=>no[i.id]=`${n+1}`);
+  const ts=topics(),ty=tallies(),known=new Set(ts.map(t=>t.key)),groups=[...ts,{key:'',name:'Other',code:'C',lines:[]}].map(t=>{
+    const es=cm.filter(i=>t.key?i.topic===t.key:!known.has(i.topic)),tl=ty.filter(v=>t.key?v.topic===t.key:!known.has(v.topic)),ix=v=>{const n=t.lines.indexOf(v.text);return n<0?1e3:n};
+    es.forEach((i,n)=>no[i.id]=t.code+(n+1));return{...t,es,tl:tl.sort((a,b)=>ix(a)-ix(b))}}).filter(g=>g.es.length||g.tl.length);
+  const common=groups.map(g=>`#### ${g.name}\n\n`+[g.tl.map(v=>`- ${v.text} (${v.n})`).join('\n'),g.es.map(i=>line(no[i.id],i)).join('\n')].filter(Boolean).join('\n\n')).join('\n\n');
+  const sec=a=>a.map(i=>entry(no[i.id]+'.',i)).join('\n\n')||'None.';
+  return{all,fb,nt,cm,pv,no,text:`### Incidents Requiring WRC/WIC Feedback\n\n${sec(fb)}\n\n### Noteworthy Incidents\n\n${sec(nt)}\n`+(common?`\n### Common Incidents\n\n${common}\n`:''),
+  wrc:fb.filter(i=>i.wrc).map(i=>no[i.id]).join(', '),wic:fb.filter(i=>i.wic).map(i=>no[i.id]).join(', '),
+  mail:()=>`Competition: ${L.items[L.cur]?.name||''}\n\n`+pv.map((i,n)=>entry(n+1+'.',i,true).replace(/\*\*/g,'')).join('\n\n')};
+}
+let B;
+function render(){
+  const cs=comps();if(!L.items[L.cur]&&cs.length)L.cur=cs[0][0];
+  $('comp').innerHTML=cs.map(([id,c])=>`<option value="${esc(id)}"${id===L.cur?' selected':''}>${esc(c.name)}</option>`).join('');
+  if(!cs.length&&!cmode){cmode='first';$('cname').value=''}
+  if(cs.length&&cmode==='first'&&document.activeElement!==$('cname'))cmode='';
+  $('cview').hidden=!!cmode;$('cform').hidden=!cmode;$('ccancel').hidden=!cs.length;
+  B=build();const{all,no}=B,q=$('q').value.trim().toLowerCase();
+  const cnt=k=>k==='all'?all.length:k==='open'?all.filter(i=>i.open).length:all.filter(i=>i.dest===k).length;
+  $('cnt').textContent=all.length?tr('n',all.length):'';
+  $('q').hidden=$('flt').hidden=!all.length;
+  $('flt').innerHTML=[['all',tr('all')],['open',tr('fu')],...DE.map(x=>[x[0],lx(x[1])])].filter(f=>f[0]==='all'||cnt(f[0])||flt===f[0]).map(f=>`<button data-f="${f[0]}" aria-pressed="${flt===f[0]}">${f[1]} ${cnt(f[0])}</button>`).join('');
+  const show=all.filter(i=>(flt==='all'||(flt==='open'?i.open:i.dest===flt))&&(!q||[who(i),i.what,i.act,i.ask,i.regs.join(' '),place(i)].join(' ').toLowerCase().includes(q))).reverse();
+  $('items').innerHTML=!all.length?`<p class="empty">${tr('emp')}</p>`:show.map(i=>`<article class="item"><div class="m"><span class="tag" data-t="${esc(i.dest)}">${esc((no[i.id]?no[i.id]+' ':'')+(i.dest==='common'&&topics().find(t=>t.key===i.topic)?.name||lx(DN[i.dest]||'')))}</span>${i.dest==='fb'?`<span>${[i.wrc&&'WRC',i.wic&&'WIC'].filter(Boolean).join(' + ')}</span>`:''}<span>${esc(new Date(i.at).toLocaleString(lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</span>${i.open?'<span style="color:var(--red);font-weight:600">'+tr('fu')+'</span>':''}</div><strong>${esc([place(i),who(i)].filter(Boolean).join(' · '))||tr('noev')}</strong><p>${esc(i.what)}</p>${i.act?`<p class="hint">${tr('dc')}: ${esc(i.act)}</p>`:''}${i.regs.length?`<p class="hint">${tr('rg')}: ${esc(i.regs.join(', '))}</p>`:''}<div class="b"><button data-edit="${esc(i.id)}">${tr('edit')}</button>${i.open?`<button data-done="${esc(i.id)}">${tr('done')}</button>`:''}<button data-del="${esc(i.id)}">${tr('del')}</button></div></article>`).join('')||`<p class="empty">${tr('nomatch')}</p>`;
+  $('oname').checked=L.opt.name;$('olink').checked=L.opt.link;$('otime').checked=L.opt.time;
+  $('out').textContent=B.text;
+  const inRep=[...B.fb,...B.nt,...B.cm],nos=a=>a.map(i=>no[i.id]).join(', '),W=[];
+  const op=inRep.filter(i=>i.open),th=inRep.filter(i=>thai(i.what+i.act+i.ask)),em=inRep.filter(i=>i.dest!=='common'&&!i.what.trim()),nf=B.fb.filter(i=>!i.wrc&&!i.wic);
+  const lk=B.fb.filter(i=>anon(i)&&ppl(i).flatMap(m=>m.name.trim().split(/\s+/)).some(p=>p.length>2&&scrub(i.what+' '+i.act+' '+i.ask,i).toLowerCase().includes(p.toLowerCase())));
+  if(lk.length)W.push(tr('w1',nos(lk)));
+  if(nf.length)W.push(tr('w2',nos(nf)));
+  if(op.length)W.push(tr('w3',nos(op)));if(em.length)W.push(tr('w4',nos(em)));if(th.length)W.push(tr('w5',nos(th)));
+  $('warns').innerHTML=W.map(w=>`<p class="warn">${esc(w)}</p>`).join('');
+  const f=(k,l,v)=>`<div class="fld"><div><span class="hint">${l}</span><br><b>${esc(v)}</b></div><button data-copy="${k}">${tr('cp')}</button></div>`;
+  $('flds').innerHTML=(B.wrc?f('wrc',tr('f3'),B.wrc):'')+(B.wic?f('wic',tr('f4'),B.wic):'')+(B.pv.length?f('mail',tr('f5'),tr('f6',B.pv.length)):'');
+  $('fh').textContent=d.id?tr('h3'):tr('h2');$('save').textContent=d.id?tr('sv2'):tr('sv');$('clear').textContent=d.id?tr('cancel'):tr('clr');
+  topicChips();document.querySelectorAll('[data-topic]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.topic===d.topic));counts();status();
+}
+
+/* form */
+function chips(){
+$('evs').innerHTML=EV.map(e=>`<button type="button" data-ev="${e[0]}" title="${e[1]}"><i class="cubing-icon event-${e[0]}" aria-hidden="true"></i>${e[2]}</button>`).join('')+'<button type="button" data-ev="none">'+tr('none')+'</button>';
+$('rds').innerHTML=RD.map(r=>`<button type="button" data-rd="${r[0]}">${r[1]}</button>`).join('');
+$('ats').innerHTML=AT.map(a=>`<button type="button" data-att="${a}"${a[0]==='E'?` title="Extra attempt ${a[1]}"`:''}>${a}</button>`).join('');
+$('pres').innerHTML=PRE.map((p,n)=>`<button type="button" data-pre="${n}">${lx(p[0])}</button>`).join('');
+$('acts').innerHTML=ACT.map((p,n)=>`<button type="button" data-act="${n}">${lx(p[0])}</button>`).join('');
+$('dest').innerHTML=DE.map(x=>`<button type="button" data-dest="${x[0]}" data-t="${x[0]}">${lx(x[1])}<small>${lx(x[2])}</small></button>`).join('');
+}
+const texts=[...document.querySelectorAll('[data-k]')];
+function people(){
+  $('more').innerHTML=d.more.map((m,n)=>`<div class="pp"><div><label class="lab" for="m-name-${n}">${tr('pn',n+2)}</label><input id="m-name-${n}" data-m="name" data-n="${n}" autocomplete="off" value="${esc(m.name)}"></div><div><label class="lab" for="m-wid-${n}">WCA ID</label><input id="m-wid-${n}" data-m="wid" data-n="${n}" maxlength="10" autocomplete="off" spellcheck="false" value="${esc(m.wid)}"></div><div><label class="lab" for="m-att-${n}">${tr('pa')}</label><select id="m-att-${n}" data-m="att" data-n="${n}"><option value="">${tr('same')}</option>${AT.map(a=>`<option${m.att===a?' selected':''}>${a}</option>`).join('')}</select></div><div style="align-self:end"><button type="button" data-rmp="${n}">${tr('pr')}</button></div></div>`).join('');
+}
+const topicChips=()=>{$('topc').innerHTML=topics().filter(t=>!t.hidden||t.key===d.topic).map(t=>`<button type="button" data-topic="${esc(t.key)}">${esc(t.name)}</button>`).join('')+`<button type="button" data-topic="other">${tr('oth')}</button>`};
+let tab='f',ed=false;
+function counts(force){
+  $('tabf').setAttribute('aria-pressed',tab==='f');$('tabq').setAttribute('aria-pressed',tab==='q');$('log').hidden=tab!=='f';$('count').hidden=tab!=='q';$('qe').textContent=tr(ed?'qd':'qe');
+  const jt=tallies();$('qc').hidden=ed;$('qc').disabled=!jt.length;$('jump').innerHTML=topics().filter(t=>!t.hidden||jt.some(v=>v.topic===t.key)).map(t=>{const n=jt.filter(v=>v.topic===t.key).reduce((a,v)=>a+v.n,0);return`<button type="button" data-j="${esc(t.key)}">${esc(t.name)}${n?`<b>${n}</b>`:''}</button>`}).join('');
+  const a=document.activeElement;if(!force&&a?.tagName==='INPUT'&&$('tops').contains(a))return;
+  const fk=$('tops').contains(a)&&a.dataset.fk,ty=tallies(),es=incs().filter(i=>i.dest==='common');
+  const typed=[...$('tops').querySelectorAll('[data-own]')].map(e=>[e.dataset.own,e.value]),fo=a?.dataset?.own;
+  $('tops').innerHTML=topics().map(t=>{
+    const mine=ty.filter(v=>v.topic===t.key);if(t.hidden&&!mine.length)return'';
+    const ls=[...new Set([...t.lines,...mine.map(v=>v.text)])],k=esc(t.key);
+    return(ed?`<div class="te"><input data-tn="${k}" aria-label="${tr('tn')}" value="${esc(t.name)}"><input data-tc="${k}" aria-label="${tr('tc')}" maxlength="5" value="${esc(t.code)}"></div>`:`<div class="th"><h3 data-h="${k}">${esc(t.name)}</h3><button type="button" data-do="clr" data-k2="${k}" aria-label="${tr('ctl',esc(t.name))}"${mine.length?'':' disabled style="visibility:hidden"'}>${tr('ct')}</button></div>`)+
+    ls.map(x=>{const n=mine.find(v=>v.text===x)?.n||0,at=`data-k2="${k}" data-x="${esc(x)}"`;return`<div class="tl">`+(ed?`<span>${esc(x)}</span><button type="button" data-do="rml" ${at} aria-label="${tr('rm',esc(x))}">×</button>`:`<button type="button" class="inc${n?' on':''}" data-do="inc" data-fk="i${esc(tid(t.key,x))}" ${at}><span>${esc(x)}</span><b>${n}</b></button><button type="button" data-do="dec" data-fk="d${esc(tid(t.key,x))}" ${at} aria-label="${tr('less',esc(x))}"${n?'':' disabled style="visibility:hidden"'}>−</button>`)+'</div>'}).join('')+
+    `<form class="ta" data-addl="${k}"><input data-own="${k}" aria-label="${esc(t.name)}: ${tr(ed?'ln':'own')}" placeholder="${tr(ed?'ln':'own')}" autocomplete="off"><button>${tr('addl')}</button></form>`+(ed?`<button type="button" data-do="rmt" data-k2="${k}" style="margin-top:8px">${tr('rmt')}</button>`:'')}).join('')+
+    (ed?`<form class="ta nt" data-addt><input aria-label="${tr('tnew')}" placeholder="${tr('tnew')}"><input aria-label="${tr('tc')}" placeholder="${tr('tc')}" maxlength="5"><button>${tr('addl')}</button></form>`:'');
+  for(const[k,v]of typed){const e=$('tops').querySelector(`[data-own="${k}"]`);if(e)e.value=v}
+  if(fo!==undefined)$('tops').querySelector(`[data-own="${fo}"]`)?.focus();
+  if(fk)$('tops').querySelector(`[data-fk="${fk}"]`)?.focus();
+}
+function paint(){
+  for(const k of['ev','rd','att','dest','topic'])document.querySelectorAll(`[data-${k}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===(d[k]||(k==='ev'?'none':''))));
+  document.querySelectorAll('[data-pre]').forEach(b=>b.setAttribute('aria-pressed',d.what.includes(PRE[b.dataset.pre][1])));
+  document.querySelectorAll('[data-act]').forEach(b=>b.setAttribute('aria-pressed',d.act.includes(ACT[b.dataset.act][1])));
+  for(const k of['wrc','wic','open'])$(k).checked=!!d[k];
+  $('mfb').hidden=d.dest!=='fb';$('mcm').hidden=d.dest!=='common';$('mwic').hidden=d.dest!=='wic';$('wicn').hidden=!d.wic;
+  $('widw').hidden=!d.wid||/^\d{4}[A-Z]{4}\d{2}$/.test(d.wid);
+  $('regs').innerHTML=d.regs.map(r=>`<div class="reg"><b>${esc(r)}</b><span>${esc(RT[r]||'')}</span><button type="button" data-rm="${esc(r)}" aria-label="${tr('rm',esc(r))}">×</button></div>`).join('');
+}
+function setLang(v){
+  lang=v;document.documentElement.lang=v;
+  for(const[a,f]of[['i',(e,t)=>e.textContent=t],['p',(e,t)=>e.placeholder=t],['a',(e,t)=>e.setAttribute('aria-label',t)]])document.querySelectorAll(`[data-${a}]`).forEach(e=>f(e,tr(e.dataset[a])));
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===v));
+  chips();people();topicChips();paint();render();if($('rq').value)hits();
+}
+document.querySelector('.lang').addEventListener('click',e=>{const v=e.target.closest('button')?.dataset.lang;if(v){setLang(v);try{localStorage.setItem(KEY+'-lang',v)}catch{}}});
+function fill(){d.more=(d.more||[]).map(m=>({...m}));for(const e of texts)e.value=d[e.dataset.k]||'';people();topicChips();paint()}
+const changed=()=>{paint();keep()};
+$('more').addEventListener('input',e=>{const{m,n}=e.target.dataset;if(m==='wid')e.target.value=e.target.value.toUpperCase();d.more[n][m]=e.target.value;keep()});
+$('addp').addEventListener('click',()=>{d.more.push({name:'',wid:'',att:''});people();keep();$('m-name-'+(d.more.length-1)).focus()});
+$('tabf').addEventListener('click',()=>{tab='f';counts(true)});$('tabq').addEventListener('click',()=>{tab='q';counts(true)});
+$('qe').addEventListener('click',()=>{ed=!ed;counts(true)});
+const needComp=()=>{if(!L.items[L.cur])newComp($('cname').value.trim()||tr('t2'))};
+/* Undo adds the old counts back, so taps made in between stay */
+const clearN=(vs,m)=>{const o=vs.map(v=>[tid(v.topic,v.text),v]);if(!o.length)return;o.forEach(([i])=>put(i,null));commit();counts(true);
+  toast(m,()=>{o.forEach(([i,v])=>put(i,{...v,n:v.n+(L.items[i]?.n||0)}));commit();counts(true)})};
+$('qc').addEventListener('click',()=>clearN(tallies(),tr('cad')));
+const setN=(k,x,n)=>{const id=tid(k,x);if(n>0)put(id,{kind:'tally',comp:L.cur,topic:k,text:x,n});else if(L.items[id])put(id,null)};
+$('tops').addEventListener('click',e=>{
+  const b=e.target.closest('button'),s=b?.dataset;if(!s?.do)return;const t=topics().find(t=>t.key===s.k2);
+  if(s.do==='inc'||s.do==='dec'){needComp();const n=L.items[tid(s.k2,s.x)]?.n||0;setN(s.k2,s.x,n+(s.do==='inc'?1:-1));commit();return counts(true)}
+  if(s.do==='clr')return clearN(tallies().filter(v=>v.topic===s.k2),tr('ctd',t.name));
+  if(s.do==='rml'){const n=L.items[tid(s.k2,s.x)]?.n||0,ls=t.lines;saveTopic(t,{lines:ls.filter(x=>x!==s.x)});if(n)setN(s.k2,s.x,0);commit();counts(true);toast(tr('rmd'),()=>{saveTopic(t,{lines:ls});if(n)setN(s.k2,s.x,n);commit();counts(true)})}
+  if(s.do==='rmt'){if(tallies().some(v=>v.topic===s.k2)||incs().some(i=>i.topic===s.k2))return toast(tr('used'));saveTopic(t,{hidden:true});commit();counts(true);toast(tr('rmd'),()=>{saveTopic(t,{hidden:false});commit()})}
+});
+$('jump').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.j;if(k)[...$('tops').querySelectorAll('[data-h],[data-tn]')].find(x=>(x.dataset.h||x.dataset.tn)===k)?.scrollIntoView()});
+const taken=(c,k)=>['a','c'].includes(c.toLowerCase())||topics().some(t=>!t.hidden&&t.key!==k&&t.code.toLowerCase()===c.toLowerCase());
+$('tops').addEventListener('change',e=>{const{tn,tc}=e.target.dataset,k=tn||tc;if(!k)return;const v=e.target.value.trim(),t=topics().find(t=>t.key===k);
+  if(!v||tc&&taken(v,k)){e.target.value=tn?t.name:t.code;return v&&toast(tr('dup'))}saveTopic(t,tn?{name:v}:{code:v});commit()});
+$('tops').addEventListener('submit',e=>{e.preventDefault();const f=e.target,[a,c]=f.querySelectorAll('input'),v=a.value.trim();if(!v)return a.focus();
+  if(f.dataset.addl){const k=f.dataset.addl,t=topics().find(t=>t.key===k),x=[...t.lines,...tallies().filter(z=>z.topic===k).map(z=>z.text)].find(l=>l.toLowerCase()===v.toLowerCase())||v;
+    if(!ed)needComp();if(!t.lines.includes(x))saveTopic(t,{lines:[...t.lines,x]});if(!ed)setN(k,x,(L.items[tid(k,x)]?.n||0)+1);
+    a.value='';commit();counts(true);if(!ed)toast(`${x} (${L.items[tid(k,x)].n})`)}
+  else{let code=c.value.trim()||v.split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,3);if(taken(code)){if(c.value.trim())return toast(tr('dup'));let n=98;while(taken(code+String.fromCharCode(n)))n++;code+=String.fromCharCode(n)}
+    const all=topics();saveTopic({key:uidgen(),name:v,code,lines:[],ord:all[all.length-1].ord+1,hidden:false});commit();counts(true)}
+});
+const toggleText=(k,s)=>{d[k]=d[k].includes(s)?d[k].replace(s,'').replace(/ {2,}/g,' ').trim():(d[k].trim()+' '+s).trim();$(k).value=d[k]};
+const addRegs=a=>{for(const r of a||[])if(!d.regs.includes(r))d.regs.push(r)};
+for(const e of texts)e.addEventListener('input',()=>{if(e.id==='wid'){const p=e.selectionStart;e.value=e.value.toUpperCase();e.setSelectionRange(p,p)}d[e.dataset.k]=e.value;changed()});
+for(const k of['wrc','wic','open'])$(k).addEventListener('change',e=>{d[k]=e.target.checked;changed()});
+$('log').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const s=b.dataset;
+  if(s.ev==='none'){d.ev='';return changed()}
+  for(const k of['ev','rd','att'])if(s[k]){d[k]=d[k]===s[k]?'':s[k];return changed()}
+  if(s.dest){d.dest=s.dest;return changed()}
+  if(s.topic){d.topic=d.topic===s.topic?'':s.topic;return changed()}
+  if(s.rmp){d.more.splice(s.rmp,1);people();return keep()}
+  if(s.pre||s.act){const p=(s.pre?PRE:ACT)[s.pre||s.act],k=s.pre?'what':'act',on=!d[k].includes(p[1]);toggleText(k,p[1]);
+    if(on){addRegs(p[2]);if(p[3])d.dest=p[3];if(s.pre&&!d.topic)d.topic=PT[s.pre]||''}else d.regs=d.regs.filter(r=>!(p[2]||[]).includes(r));return changed()}
+  if(s.rm){d.regs=d.regs.filter(r=>r!==s.rm);return changed()}
+  if(s.add){addRegs([s.add]);$('rq').value='';hits();$('rq').focus();return changed()}
+});
+function hits(){
+  const q=$('rq').value.trim().toLowerCase();let h=[];
+  if(q){const st=R.filter(r=>r[0].toLowerCase().startsWith(q));h=[...st,...(q.length>2?R.filter(r=>!st.includes(r)&&r[1].toLowerCase().includes(q)):[])].slice(0,30)}
+  $('hits').hidden=!q;$('hits').innerHTML=h.map(r=>`<button type="button" data-add="${esc(r[0])}"><b>${esc(r[0])}</b>${esc(r[1])}</button>`).join('')||`<p class="hint" style="padding:10px 12px">${R.length?tr('nr'):tr('nl')}</p>`;
+}
+$('rq').addEventListener('input',hits);
+$('rq').addEventListener('keydown',e=>{if(e.key==='Escape'){e.target.value='';hits()}if(e.key!=='Enter')return;e.preventDefault();const f=$('hits').querySelector('[data-add]'),v=e.target.value.trim();if(f)f.click();else if(!R.length&&/^[0-9A-Z]{1,3}[0-9a-z]*\+*$/.test(v)){addRegs([v]);e.target.value='';hits();changed()}});
+
+/* Counts that the iPhone widget puts at the end of its link: #count-1-<session>-<number of the last tap>-<topic a-e, line, count>...
+   The widget sends its whole count each time. The page keeps what it has had from a session and adds only the difference, so opening a link twice adds nothing. Lines go by their place in TOP: add new ones at the end. */
+let ready=false;
+function fromWidget(to){
+  if(location.hash==='#quick-count'&&!to){tab='q';return counts(true)}
+  const m=/^#count-1-([a-z0-9]{1,20})-([a-z0-9]{1,8})((?:-[a-e][0-9a-z][0-9a-z]{1,2})*)$/.exec(location.hash);if(!m)return;
+  tab='q';counts(true);if(!ready)return;
+  const id='w-'+m[1],seq=parseInt(m[2],36),rec=L.items[id],old=rec&&L.items[rec.comp]?rec:null,now={};
+  for(const x of m[3].split('-').slice(1)){const t=TOP['abcde'.indexOf(x[0])],text=[...t[3],...t[4]][parseInt(x[1],36)],n=parseInt(x.slice(2),36);if(text&&n<1000)now[t[0]+'|'+text]=n}
+  const all=Object.values(now).reduce((a,n)=>a+n,0),cs=comps(),bar=$('wbar');bar.hidden=true;
+  if(old&&old.seq>=seq){if(L.cur!==old.comp){L.cur=old.comp;keep();render()}return toast(tr('ws'))}
+  if(!old&&!all)return;
+  if(!old&&!to&&cs.length>1){bar.hidden=false;bar.innerHTML=`<strong>${esc(tr('wq',all))}</strong><div class="chips">${cs.map(([i,c])=>`<button type="button" data-w="${esc(i)}">${esc(c.name)}</button>`).join('')}</div>`;return}
+  if(old||to)L.cur=old?old.comp:to;needComp();
+  if(d.id&&L.items[d.id]?.comp!==L.cur){d=blank();fill()}
+  const had=old?.counts||{};
+  for(const k of new Set([...Object.keys(had),...Object.keys(now)])){const diff=(now[k]||0)-(had[k]||0),c=k.indexOf('|'),t=k.slice(0,c),x=k.slice(c+1);if(diff)setN(t,x,(L.items[tid(t,x)]?.n||0)+diff)}
+  put(id,{kind:'widget',comp:L.cur,seq,counts:now});commit();counts(true);toast(tr('wd',L.items[L.cur].name));
+}
+$('wbar').addEventListener('click',e=>{const w=e.target.closest('button')?.dataset.w;if(w)fromWidget(w)});
+addEventListener('hashchange',()=>fromWidget());
+const alone=()=>{phase='local';ready=true;status();fromWidget()};
+function toast(m,u){clearTimeout(tt);undo=u||null;$('toast').firstElementChild.textContent=m;$('toast').lastElementChild.hidden=!u;$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,u?9000:3000)}
+$('toast').lastElementChild.addEventListener('click',()=>{const u=undo;$('toast').hidden=true;u?.()});
+const newComp=n=>{const id=uidgen();put(id,{kind:'comp',name:n,at:new Date().toISOString()});L.cur=id;cmode=''};
+$('save').addEventListener('click',()=>{
+  if(d.dest==='common'){if(!d.what.trim()&&!d.act.trim()&&!d.ev&&!d.name.trim())return toast(tr('t11'))}
+  else if(!d.what.trim()&&!d.act.trim()){toast(tr('t1'));return $('what').focus()}
+  needComp();
+  const old=L.items[d.id],{id,when,...v}=d,ed=!!old;
+  const at=old&&(!when||toInput(old.at)===when)?old.at:(when?new Date(when):new Date()).toISOString();
+  put(ed?id:uidgen(),{...v,regs:[...d.regs],more:d.more.filter(m=>m.name.trim()||m.wid.trim()),kind:'inc',comp:ed?old.comp:L.cur,at});
+  /* keep event and round: the next incident is usually in the same round */
+  d={...blank(),ev:ed?'':d.ev,rd:ed?'':d.rd};fill();commit();toast(ed?tr('t3'):tr('t4'));
+});
+$('clear').addEventListener('click',()=>{const o=d;d=blank();fill();keep();render();toast(tr('t5'),()=>{d=o;fill();keep();render()})});
+const remove=(ids,m)=>{const o=ids.map(i=>[i,L.items[i]]),c=L.cur;if(ids.includes(d.id)){d=blank();fill()}ids.forEach(i=>put(i,null));commit();toast(m,()=>{o.forEach(([i,v])=>put(i,v));L.cur=c;cmode='';commit()})};
+$('list').addEventListener('click',e=>{
+  const s=e.target.closest('button')?.dataset;if(!s)return;
+  if(s.f){flt=s.f;render()}
+  if(s.del)remove([s.del],tr('t6'));
+  if(s.done){put(s.done,{...L.items[s.done],open:false});if(d.id===s.done){d.open=false;paint()}commit()}
+  if(s.edit){const{kind,comp,at,upd,...v}=L.items[s.edit],prev=d;d={...blank(),...JSON.parse(JSON.stringify(v)),id:s.edit,when:toInput(at)};tab='f';fill();keep();render();$('log').scrollIntoView();
+    if(!prev.id&&(prev.what||prev.act||prev.name))toast(tr('t7'),()=>{d=prev;fill();keep();render()})}
+});
+$('q').addEventListener('input',render);
+$('go').addEventListener('click',()=>$('report').scrollIntoView());
+$('comp').addEventListener('change',e=>{L.cur=e.target.value;if(d.id){d=blank();fill()}flt='all';keep();render()});
+$('cadd').addEventListener('click',()=>{cmode='add';$('cname').value='';render();$('cname').focus()});
+$('cren').addEventListener('click',()=>{cmode='ren';$('cname').value=L.items[L.cur]?.name||'';render();$('cname').focus()});
+$('ccancel').addEventListener('click',()=>{cmode='';render()});
+$('cform').addEventListener('submit',e=>{e.preventDefault();const n=$('cname').value.trim();if(!n)return $('cname').focus();
+  if(cmode==='ren'&&L.items[L.cur]){put(L.cur,{...L.items[L.cur],name:n});cmode=''}else{newComp(n);if(d.id){d=blank();fill()}flt='all'}commit()});
+$('cdel').addEventListener('click',()=>{const n=incs().length;remove([L.cur,...Object.keys(L.items).filter(i=>['inc','tally'].includes(L.items[i].kind)&&L.items[i].comp===L.cur)],tr('t8',n))});
+for(const[k,i]of[['name','oname'],['link','olink'],['time','otime']])$(i).addEventListener('change',e=>{L.opt[k]=e.target.checked;keep();render()});
+async function copy(t){
+  try{await navigator.clipboard.writeText(t);return toast(tr('t9'))}catch{}
+  const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();
+  if(ok)return toast(tr('t9'));
+  $('out').textContent=t;const r=document.createRange();r.selectNodeContents($('out'));getSelection().removeAllRanges();getSelection().addRange(r);$('out').focus();toast(tr('t10'));
+}
+$('copy').addEventListener('click',()=>copy(B.text));
+$('flds').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.copy;if(k)copy(k==='mail'?B.mail():B[k])});
+addEventListener('online',flush);
+fetch('regs.json').then(r=>r.json()).then(j=>{R=j;RT=Object.fromEntries(j);paint();if($('rq').value)hits()}).catch(()=>{});
+let started=false;
+function start(h){if(started)return;started=true;L=load(KEY)||fresh();d={...blank(),...(h?.d||L.draft)};if(h?.cur&&L.items[h.cur])L.cur=h.cur;let v='en';try{v=localStorage.getItem(KEY+'-lang')||v}catch{}if(h?.lang)v=h.lang;if(h?.tab)tab=h.tab;chips();fill();setLang(v==='th'?'th':'en');connect();fromWidget()}
+window.claude?.hot?.snapshot?.(()=>({d,cur:L.cur,lang,tab}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+}
+</script></body></html>
