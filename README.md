@@ -10,11 +10,14 @@ For these competitions the page also loads the public list of competitors. In th
 
 The form also turns off rounds and attempts that the picked event does not have; the last round of an event is Final. When the competition has its groups on the WCA website, the group is filled in for the picked competitor and round. A group typed by hand is not changed.
 
+On a phone, the form shows the event, round, attempt, competitor and what happened. The rest (WCA ID, group, time, decision, regulations, where it goes) is folded under More, which shows what is already filled in, and opens when you edit an incident. Adding, renaming and deleting competitions and the language are in the ⋯ menu.
+
 Delegates of the same competition can put their logs together: one makes a backup and the other restores it. Incidents are merged and counts are added up, and restoring the same file again adds nothing.
 
 - `index.html`: the whole app, with no build step
 - `sw.js`: saves the page on the device, so that it opens with no connection after the first visit
 - `regs.json`: numbers and texts of the WCA Regulations and Guidelines, version of April 1, 2026
+- `manifest.webmanifest`, `icon-*.png`: the name and icon for a home screen shortcut, which opens in the browser
 
 To host it on GitHub Pages: Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 

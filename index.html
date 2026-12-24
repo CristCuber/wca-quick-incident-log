@@ -3,6 +3,10 @@
 <title>WCA incident log</title>
 <meta name="description" content="Incident logger in English or Thai for WCA (World Cube Association) Delegates. Switch language, pick the event, round and attempt, describe what happened, attach regulation numbers, then copy finished Markdown into the Incidents section of the Delegate report. A quick counter tallies common incidents by tapping, grouped under subheadings. Blue header, cube-sticker event tiles, form beside a list and report preview. Also known as: competition incident tracker, delegate report helper, speedcubing notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b49b5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Kanit:wght@500;600&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@cubing/icons@3.0.5/dist/lib/@cubing/icons/cubing-icons.css">
 <style>
@@ -56,7 +60,8 @@ legend,.lab{font-weight:600;padding:0;margin-bottom:8px;display:block}
 .evs button[aria-pressed=false]:hover{background:#dfe6f5}
 .evs button:disabled,.evs button:disabled:hover{background:#fff;opacity:.28;cursor:not-allowed}
 .evs+.hint{margin-top:8px}
-.evs [data-ev=none]{grid-column:1/-1;min-height:44px}
+.evf legend{float:left;margin:0;padding:8px 0}.evf .evs{clear:both}
+#evn{float:right;min-height:40px;padding:4px 12px;font-size:15px;margin-bottom:6px}#evn[aria-pressed=true]{background:var(--fill);border-color:currentColor;font-weight:600}
 .evs i{font-size:27px;line-height:1;font-style:normal}
 .evs [aria-pressed=true]{background:var(--yel)}
 .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;margin-top:22px}
@@ -115,12 +120,35 @@ pre{margin:12px 0 0;background:var(--fill);border-radius:6px;padding:16px;font:1
 .fld b{font-size:20px}
 a{color:var(--link)}
 #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;display:flex;gap:14px;align-items:center;z-index:9;width:max-content;max-width:calc(100vw - 32px)}
-#toast button{background:none;border-color:currentColor;flex:none}
+#toast{pointer-events:none}
+#toast button{background:none;border-color:currentColor;flex:none;pointer-events:auto}
+@media(min-width:960px){#toast{left:auto;right:24px;bottom:24px;transform:none}}
+#hm,#mt{display:none}#rmob:empty{display:none}
+#mt{width:100%;margin-top:16px;padding:10px 14px;text-align:start;background:var(--fill);border-color:var(--fill);line-height:1.4;gap:12px;align-items:center;justify-content:space-between}
+#mt b{display:block;font-weight:600}#mt .hint{display:block;overflow-wrap:anywhere}#mt i{flex:none;width:10px;height:10px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}#mt[aria-expanded=true] i{transform:translateY(3px) rotate(225deg)}
+/* Phones: one header row, and a form that folds what is used less. MQ in the script has the same width */
+@media(max-width:700px){
+header{padding:10px 16px}header>.in{display:flex;flex-direction:column}
+.one .comp{margin-top:0}.one .wl{margin-top:12px}.one .wl+.comp{margin-top:4px}
+.one .top{order:9;margin-top:12px}.one .top h1{display:none}
+#hm{display:block;flex:none;width:46px;min-height:46px;padding:0;font-size:22px;line-height:1}
+#cview select{flex:1 1 calc(100% - 54px);max-width:none}
+.one:not(.mo) :is(#cadd,#cren,#cdel),.one:not(.mo):not(.bad) .top,.one.bad:not(.mo) .lang{display:none}
+main{padding:14px 16px 48px;gap:36px}.tabs{margin-bottom:12px}.tabs button{min-height:46px}
+#fh.new{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#log fieldset,#log .row{margin-top:16px}#log .evf{margin-top:0!important}#log .row{gap:14px}
+.evs button{min-height:60px}.evs button:disabled,#rds button:disabled,#ats button:disabled,#evh{display:none}
+#ats{gap:4px}#ats button{flex:1 1 0;min-width:40px;padding:6px 4px}
+#pres{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:4px 16px;scrollbar-width:none}#pres button{flex:none}
+#what{height:88px}
+#mt{display:flex}.save{margin:16px -16px 0;padding:10px 16px}
+#toast{top:10px;bottom:auto}
+}
 footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:16px}
 </style></head><body>
 <header><div class="in">
 <div class="top"><h1 data-i="h1">Incident log</h1><span class="tr"><span id="sync" role="status">Connecting…</span><span class="lang" role="group" aria-label="ภาษา / Language"><button type="button" data-lang="th" lang="th" aria-pressed="false">ไทย</button><button type="button" data-lang="en" lang="en" aria-pressed="true">English</button></span></span></div>
-<div class="comp" id="cview"><select id="comp" aria-label="Competition" data-a="comp"></select><button id="cadd" data-i="cadd">Add</button><button id="cren" data-i="cren">Rename</button><button id="cdel" data-i="cdel">Delete</button></div>
+<div class="comp" id="cview"><select id="comp" aria-label="Competition" data-a="comp"></select><button type="button" id="hm" aria-label="Menu" data-a="hm" aria-expanded="false">⋯</button><button id="cadd" data-i="cadd">Add</button><button id="cren" data-i="cren">Rename</button><button id="cdel" data-i="cdel">Delete</button></div>
 <form class="comp" id="cform" hidden><input id="cname" aria-label="Competition name" data-a="cn1" placeholder="Competition name" data-p="cn2" autocomplete="off"><button class="go" data-i="ok">Save</button><button type="button" id="ccancel" data-i="cancel">Cancel</button></form>
 <div class="comp" id="cask" role="alertdialog" aria-labelledby="caskt" hidden><p id="caskt"></p><button type="button" id="cno" data-i="cancel">Cancel</button><button type="button" class="dng" id="cyes" data-i="cdel">Delete</button></div>
 <div id="wbox" hidden><p class="wl" id="wlab" data-i="wl">Or pick a competition from the WCA website that you are a Delegate for</p>
@@ -133,18 +161,20 @@ footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding
 <section id="count" aria-labelledby="qh" hidden><div class="lh"><h2 id="qh" data-i="qh">Count common incidents</h2><div class="qb"><button id="qc" type="button" data-i="ca">Clear all</button><button id="qe">Edit list</button></div></div><p class="hint" data-i="qn">Tap a line to add 1. Lines at 0 stay out of the report.</p><div class="more" id="wbar" hidden></div><div class="chips" id="jump" role="group" aria-label="Go to subheading" data-a="jump"></div><div id="tops"></div></section>
 <section id="log" aria-labelledby="fh">
 <h2 id="fh">New incident</h2>
-<fieldset style="margin-top:16px"><legend data-i="ev">Event</legend><div class="evs" id="evs"></div><p class="hint" id="evh" data-i="evh" hidden>Faded events are not held at this competition.</p></fieldset>
-<div class="row">
+<fieldset class="evf" style="margin-top:16px"><legend data-i="ev">Event</legend><button type="button" id="evn" data-ev="none" data-i="none">None</button><div class="evs" id="evs"></div><p class="hint" id="evh" data-i="evh" hidden>Faded events are not held at this competition.</p></fieldset>
+<div class="row" id="rmain">
 <div><span class="lab" data-i="rd">Round</span><div class="chips" id="rds"></div><p class="hint" id="rdh" style="margin-top:6px" hidden></p></div>
 <div><span class="lab">Attempt</span><div class="chips" id="ats"></div></div>
 <div><label class="lab" for="name" data-i="nm">Competitor</label><div class="pf"><input id="name" data-k="name" autocomplete="off"></div><div class="hint" id="pst" hidden><span></span><button type="button" id="prel" data-i="prl">Reload</button></div></div>
-<div><label class="lab" for="wid">WCA ID</label><input id="wid" data-k="wid" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" placeholder="Leave blank for newcomers" data-p="widp"><p class="hint" id="widw" hidden data-i="widw">Usually a 4-digit year, 4 letters, then 2 digits</p></div>
-<div><label class="lab" for="grp" data-i="grp">Group</label><input id="grp" data-k="grp" autocomplete="off" placeholder="e.g. 2" data-p="grpp"><p class="hint" id="grph" data-i="grph" hidden>From the WCA group list</p></div>
-<div><label class="lab" for="when" data-i="when">Time of incident</label><input id="when" data-k="when" type="datetime-local"><p class="hint" data-i="whenh">Blank = the time you save</p></div>
+<div id="fw"><label class="lab" for="wid">WCA ID</label><input id="wid" data-k="wid" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" placeholder="Leave blank for newcomers" data-p="widp"><p class="hint" id="widw" hidden data-i="widw">Usually a 4-digit year, 4 letters, then 2 digits</p></div>
+<div id="fg"><label class="lab" for="grp" data-i="grp">Group</label><input id="grp" data-k="grp" autocomplete="off" placeholder="e.g. 2" data-p="grpp"><p class="hint" id="grph" data-i="grph" hidden>From the WCA group list</p></div>
+<div id="ft"><label class="lab" for="when" data-i="when">Time of incident</label><input id="when" data-k="when" type="datetime-local"><p class="hint" data-i="whenh">Blank = the time you save</p></div>
 </div>
 <div id="more"></div><button type="button" id="addp" data-i="addp" style="margin-top:12px">Add another competitor</button>
 <fieldset><legend data-i="what">What happened</legend><div class="chips" id="pres"></div>
 <textarea id="what" data-k="what" rows="4" aria-label="What happened" data-a="whata" placeholder="Tap a topic above to add a sentence, then write the details" data-p="whatp"></textarea></fieldset>
+<button type="button" id="mt" aria-expanded="false" aria-controls="mb"><span><b data-i="mtl">More: decision, regulations, where it goes</b><span class="hint" id="msum"></span></span><i aria-hidden="true"></i></button>
+<div id="mb"><div class="row" id="rmob"></div>
 <fieldset><legend data-i="act">Decision</legend><div class="chips" id="acts"></div>
 <textarea id="act" data-k="act" rows="2" aria-label="Decision" data-a="acta"></textarea></fieldset>
 <fieldset><label class="lab" for="rq" data-i="reg">Related regulations</label><input id="rq" autocomplete="off" placeholder="Type a number such as 11e, or a word such as timer" data-p="regp"><div id="hits" hidden></div><div id="regs"></div></fieldset>
@@ -154,7 +184,7 @@ footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding
 <p class="hint" id="wicn" data-i="wicn">For WIC incidents the name and WCA ID are left out of the report. Keep it brief and send the WIC the details separately. If it involves a WCA Volunteer or is sensitive, choose "Send to WIC privately".</p>
 <div><label class="lab" for="ask" data-i="ask">Your question</label><input id="ask" data-k="ask" autocomplete="off"></div></div>
 <p class="more hint" id="mwic" hidden data-i="mwic">Never included in the text you copy into the report. Use it for sensitive matters such as harassment or assault, and for anything involving a WCA Volunteer.</p></fieldset>
-<label class="chk" style="margin-top:14px"><input type="checkbox" id="open"><span data-i="open">Needs follow-up</span></label>
+<label class="chk" style="margin-top:14px"><input type="checkbox" id="open"><span data-i="open">Needs follow-up</span></label></div>
 <div class="save"><button class="pri" id="save">Save incident</button><button id="clear">Clear</button><button id="go" data-i="go">Report</button></div>
 </section>
 </div>
@@ -193,6 +223,10 @@ const T={"h1":["บันทึก incident","Incident log"],
 "plx":["โหลดรายชื่อไม่ได้ พิมพ์ชื่อเองได้","Could not load the competitor list. You can type the name"],
 "prl":["โหลดใหม่","Reload"],
 "pnew":["ยังไม่มี WCA ID","No WCA ID yet"],
+"hm":["เมนู","Menu"],
+"mtl":["เพิ่มเติม: คำตัดสิน ข้อกฎ ปลายทาง","More: decision, regulations, where it goes"],
+"ms1":["มีคำตัดสินแล้ว","Decision written"],
+"ms2":["อีก {0} คน","+{0} competitors"],
 "evh":["ปุ่มสีจางคือรายการที่ไม่มีในงานนี้","Faded events are not held at this competition."],
 "rd":["รอบ","Round"],
 "nm":["ชื่อผู้แข่งขัน","Competitor"],
@@ -422,6 +456,7 @@ async function flush(){
   busy=false;status();
 }
 function status(){
+  HD.classList.toggle('bad',phase==='full'||!lsOK);
   const n=Object.keys(L.dirty).length;
   $('sync').textContent=phase==='full'?tr('s1'):phase==='ok'&&!n?tr('s2'):!lsOK?tr('s3'):phase==='local'?tr('s4'):phase==='late'||n&&phase==='ok'?tr('s5'):tr('s6');if(offl)$('sync').textContent+=' · '+tr('soff');
 }
@@ -487,7 +522,7 @@ function render(){
   if(cmode==='del'&&L.cur!==delId)cmode='';
   if(!cs.length&&!cmode){cmode='first';$('cname').value='';$('wme').value=L.opt.me||''}
   if(cs.length&&cmode==='first'&&document.activeElement!==$('cname'))cmode='';
-  $('cview').hidden=!!cmode;$('cform').hidden=!cmode||cmode==='del';$('cask').hidden=cmode!=='del';if(cmode==='del')paintAsk();$('ccancel').hidden=!cs.length;
+  $('cview').hidden=!!cmode;HD.classList.toggle('one',cmode!=='first');$('cform').hidden=!cmode||cmode==='del';$('cask').hidden=cmode!=='del';if(cmode==='del')paintAsk();$('ccancel').hidden=!cs.length;
   $('wbox').hidden=!canWca||!['add','first'].includes(cmode);if(!$('wbox').hidden)paintW();
   paintEv();
   if(wcaOf()!==pcur){pcur=wcaOf();getP()}
@@ -509,13 +544,13 @@ function render(){
   $('warns').innerHTML=W.map(w=>`<p class="warn">${esc(w)}</p>`).join('');
   const f=(k,l,v)=>`<div class="fld"><div><span class="hint">${l}</span><br><b>${esc(v)}</b></div><button data-copy="${k}">${tr('cp')}</button></div>`;
   $('flds').innerHTML=(B.wrc?f('wrc',tr('f3'),B.wrc):'')+(B.wic?f('wic',tr('f4'),B.wic):'')+(B.pv.length?f('mail',tr('f5'),tr('f6',B.pv.length)):'');
-  $('fh').textContent=d.id?tr('h3'):tr('h2');$('save').textContent=d.id?tr('sv2'):tr('sv');$('clear').textContent=d.id?tr('cancel'):tr('clr');
+  $('fh').textContent=d.id?tr('h3'):tr('h2');$('fh').classList.toggle('new',!d.id);$('save').textContent=d.id?tr('sv2'):tr('sv');$('clear').textContent=d.id?tr('cancel'):tr('clr');
   topicChips();document.querySelectorAll('[data-topic]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.topic===d.topic));counts();status();
 }
 
 /* form */
 function chips(){
-$('evs').innerHTML=EV.map(e=>`<button type="button" data-ev="${e[0]}" title="${e[1]}"><i class="cubing-icon ${e[0]==='fto'?'unofficial':'event'}-${e[0]}" aria-hidden="true"></i>${e[2]}</button>`).join('')+'<button type="button" data-ev="none">'+tr('none')+'</button>';
+$('evs').innerHTML=EV.map(e=>`<button type="button" data-ev="${e[0]}" title="${e[1]}"><i class="cubing-icon ${e[0]==='fto'?'unofficial':'event'}-${e[0]}" aria-hidden="true"></i>${e[2]}</button>`).join('');
 $('rds').innerHTML=RD.map(r=>`<button type="button" data-rd="${r[0]}">${r[1]}</button>`).join('');
 $('ats').innerHTML=AT.map(a=>`<button type="button" data-att="${a}"${a[0]==='E'?` title="Extra attempt ${a[1]}"`:''}>${a}</button>`).join('');
 $('pres').innerHTML=PRE.map((p,n)=>`<button type="button" data-pre="${n}">${lx(p[0])}</button>`).join('');
@@ -562,8 +597,27 @@ function paintEv(){
   $('rdh').hidden=!n;if(n)$('rdh').textContent=tr('rdh',n);
   $('grph').hidden=!grpAuto||d.grp!==grpAuto;
 }
+/* Phones (the same width as in the style sheet): the fields used less are moved into #mb, which folds. Its button tells what is in there. Editing opens it */
+const MQ=matchMedia('(max-width:700px)'),HD=document.querySelector('header');let mo=false;
+function fold(){
+  const m=MQ.matches;
+  if($('rmob').contains($('fw'))!==m){const r=$(m?'rmob':'rmain');r.append($('fw'),$('fg'),$('ft'));r.after($('more'),$('addp'))}
+  paintMo();
+}
+function paintMo(){
+  const m=MQ.matches,n=ppl(d).length-1;$('mb').hidden=m&&!mo;$('mt').setAttribute('aria-expanded',mo);
+  $('msum').textContent=[d.dest==='common'&&topics().find(t=>t.key===d.topic)?.name||lx(DN[d.dest]||''),d.wid,d.grp&&tr('grp')+' '+d.grp,n&&tr('ms2',n),d.act.trim()&&tr('ms1'),d.regs.join(', '),d.open&&tr('fu')].filter(Boolean).join(' · ');
+}
+MQ.addEventListener('change',fold);
+$('mt').addEventListener('click',()=>{mo=!mo;if(!d.id){L.opt.mb=mo;keep()}paintMo()});
+const menu=v=>{HD.classList.toggle('mo',v);$('hm').setAttribute('aria-expanded',v)};
+$('hm').addEventListener('click',()=>menu(!HD.classList.contains('mo')));
+HD.addEventListener('keydown',e=>{if(e.key==='Escape'&&HD.classList.contains('mo')){menu(false);$('hm').focus()}});
+for(const i of['cadd','cren','cdel'])$(i).addEventListener('click',()=>menu(false));
+$('comp').addEventListener('change',()=>menu(false));
+document.addEventListener('pointerdown',e=>{if(!HD.contains(e.target))menu(false)});
 function paint(){
-  paintEv();
+  paintEv();paintMo();
   for(const k of['dest','topic'])document.querySelectorAll(`[data-${k}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===(d[k]||'')));
   document.querySelectorAll('[data-pre]').forEach(b=>b.setAttribute('aria-pressed',d.what.includes(PRE[b.dataset.pre][1])));
   document.querySelectorAll('[data-act]').forEach(b=>b.setAttribute('aria-pressed',d.act.includes(ACT[b.dataset.act][1])));
@@ -579,7 +633,7 @@ function setLang(v){
   chips();people();topicChips();paint();render();lastBk();closeP();paintP();if($('rq').value)hits();
 }
 document.querySelector('.lang').addEventListener('click',e=>{const v=e.target.closest('button')?.dataset.lang;if(v){setLang(v);try{localStorage.setItem(KEY+'-lang',v)}catch{}}});
-function fill(){d.more=(d.more||[]).map(m=>({...m}));for(const e of texts)e.value=d[e.dataset.k]||'';$('name').fromList='';grpAuto=d.grp&&d.grp===groupOf()?d.grp:'';people();topicChips();paint()}
+function fill(){d.more=(d.more||[]).map(m=>({...m}));for(const e of texts)e.value=d[e.dataset.k]||'';$('name').fromList='';grpAuto=d.grp&&d.grp===groupOf()?d.grp:'';mo=!!(d.id||L.opt.mb);people();topicChips();paint()}
 const changed=()=>{paint();keep()};
 $('more').addEventListener('input',e=>{const{m,n}=e.target.dataset;if(m==='wid')e.target.value=e.target.value.toUpperCase();d.more[n][m]=e.target.value;keep()});
 $('addp').addEventListener('click',()=>{d.more.push({name:'',wid:'',att:''});people();paintEv();keep();$('m-name-'+(d.more.length-1)).focus()});
@@ -671,6 +725,7 @@ $('save').addEventListener('click',()=>{
   put(ed?id:uidgen(),{...v,regs:[...d.regs],more:d.more.filter(m=>m.name.trim()||m.wid.trim()),kind:'inc',comp:ed?old.comp:L.cur,at});
   /* keep event and round: the next incident is usually in the same round */
   d={...blank(),ev:ed?'':d.ev,rd:ed?'':d.rd};fill();commit();toast(ed?tr('t3'):tr('t4'));
+  if(MQ.matches)$(ed?'list':'tabf').scrollIntoView();
 });
 $('clear').addEventListener('click',()=>{const o=d;d=blank();fill();keep();render();toast(tr('t5'),()=>{d=o;fill();keep();render()})});
 const remove=(ids,m)=>{const o=ids.map(i=>[i,L.items[i]]),c=L.cur;if(ids.includes(d.id)){d=blank();fill()}ids.forEach(i=>put(i,null));commit();toast(m,()=>{o.forEach(([i,v])=>put(i,v));L.cur=c;cmode='';commit()})};
@@ -880,7 +935,7 @@ fetch('regs.json').then(r=>r.json()).then(j=>{R=j;RT=Object.fromEntries(j);paint
 /* opens with no connection: only where the page is its own site, not inside Claude */
 if(!window.claude&&isSecureContext&&navigator.serviceWorker){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.ready.then(()=>{offl=true;status()})}
 let started=false;
-function start(h){if(started)return;started=true;L=load(KEY)||fresh();loadP();try{raw=localStorage.getItem(KEY)||''}catch{}d={...blank(),...(h?.d||L.draft)};if(h?.cur&&L.items[h.cur])L.cur=h.cur;let v='en';try{v=localStorage.getItem(KEY+'-lang')||v}catch{}if(h?.lang)v=h.lang;if(h?.tab)tab=h.tab;chips();fill();setLang(v==='th'?'th':'en');connect();fromWidget()}
+function start(h){if(started)return;started=true;L=load(KEY)||fresh();loadP();try{raw=localStorage.getItem(KEY)||''}catch{}d={...blank(),...(h?.d||L.draft)};if(h?.cur&&L.items[h.cur])L.cur=h.cur;let v='en';try{v=localStorage.getItem(KEY+'-lang')||v}catch{}if(h?.lang)v=h.lang;if(h?.tab)tab=h.tab;fold();chips();fill();setLang(v==='th'?'th':'en');connect();fromWidget()}
 window.claude?.hot?.snapshot?.(()=>({d,cur:L.cur,lang,tab}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
 }
