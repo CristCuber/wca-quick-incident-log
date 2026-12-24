@@ -78,6 +78,7 @@ legend,.lab{font-weight:600;padding:0;margin-bottom:8px;display:block}
 .lh{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
 .tabs{display:grid;grid-template-columns:1fr 1fr;margin-bottom:24px}.tabs button{min-height:50px;font-weight:600;border-radius:6px 0 0 6px}.tabs button+button{border-radius:0 6px 6px 0;border-left:0}.tabs [aria-pressed=true]{background:var(--tile);color:#fff;border-color:var(--tile)}
 h3{font:600 18px/1.3 Kanit,"Noto Sans Thai",sans-serif;margin:24px 0 8px}
+.bkb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .qb{display:flex;gap:6px;margin-bottom:8px}.qb :disabled{opacity:.4;cursor:default}.th{display:flex;gap:14px;align-items:center;justify-content:space-between;margin:14px 0 0}.th h3{margin:0}.th button{flex:none}
 .tl{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:6px;margin-top:6px}
 .tl .inc{display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:start;min-height:52px;line-height:1.35}.tl .inc b{font:600 24px/1 Kanit,sans-serif}.tl .on{background:var(--yel);border-color:var(--yel);color:#12151c}
@@ -148,6 +149,8 @@ footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding
 <div id="warns"></div><pre id="out" tabindex="0" aria-label="Report text preview" data-a="outa"></pre>
 <div id="flds"></div></section>
 </div></div>
+<section class="in" id="bk" style="width:100%" aria-labelledby="bkt"><h2 id="bkt" data-i="bk">Backup</h2><p class="hint" style="max-width:70ch;margin-top:6px" data-i="bkh">Puts every competition on this page into one file.</p>
+<div class="bkb"><button type="button" id="bks" data-i="bks">Back up to a file</button><button type="button" id="bkr" data-i="bkr">Restore from a file</button><input type="file" id="bkf" accept=".json,application/json" hidden></div><p class="hint" id="bkl" style="margin-top:8px"></p></section>
 <footer class="in" style="width:100%"><span data-i="f1">The WRC/WIC Feedback and Noteworthy headings match the WCA website form. Common Incidents is an extra section at the end. Regulations are from the</span> <a href="https://www.worldcubeassociation.org/regulations/">WCA Regulations</a> <span data-i="f2">version of April 1, 2026. This is not an official WCA tool.</span></footer>
 </main>
 <div id="toast" role="status" hidden><span></span><button hidden data-i="undo">Undo</button></div>
@@ -261,6 +264,18 @@ const T={"h1":["บันทึก incident","Incident log"],
 "ctl":["ล้างยอด {0}","Clear counts: {0}"],
 "cad":["ล้างยอดทุกหัวข้อแล้ว","All counts cleared"],
 "ctd":["ล้างยอด {0} แล้ว","{0} cleared"],
+"bk":["สำรองข้อมูล", "Backup"],
+"bkh":["บันทึกทุกงานแข่งที่อยู่ในหน้านี้เป็นไฟล์เดียว ตอนกู้คืน ระบบจะเติมรายการที่ขาดและเก็บฉบับที่ใหม่กว่า โดยไม่ลบอะไรออก ไฟล์มีชื่อผู้แข่งขันและบันทึกลับของ WIC จึงควรเก็บในที่ปลอดภัย", "Puts every competition on this page into one file. Restoring adds what is missing, keeps the newer copy of each entry and deletes nothing. The file has competitor names and private WIC notes, so keep it somewhere safe."],
+"bks":["สร้างไฟล์สำรอง", "Back up to a file"],
+"bkr":["กู้คืนจากไฟล์", "Restore from a file"],
+"bkl":["สำรองล่าสุด {0}", "Last backup: {0}"],
+"bkn":["ยังไม่เคยสำรองข้อมูล", "No backup yet"],
+"bke":["ยังไม่มีข้อมูลให้สำรอง", "Nothing to back up yet"],
+"bkd":["สร้างไฟล์สำรองแล้ว", "Backup file created"],
+"bkx":["บันทึกไฟล์ที่นี่ไม่ได้ ลองเปิดหน้านี้ในเบราว์เซอร์", "Could not save the file here. Try this page in a browser"],
+"bkb":["ไฟล์นี้ไม่ใช่ไฟล์สำรองของหน้านี้", "This is not a backup file from this page"],
+"bk0":["ข้อมูลในไฟล์มีอยู่ครบแล้ว", "Everything in the file is already here"],
+"bk1":["กู้คืนแล้ว {0} รายการ", "Restored {0} records"],
 "own":["เพิ่มเอง นับเป็น 1 เลย","Add your own, counts as 1"],
 "jump":["ไปที่หัวข้อ","Go to subheading"],
 "addl":["เพิ่ม","Add"],
@@ -482,7 +497,7 @@ function setLang(v){
   lang=v;document.documentElement.lang=v;
   for(const[a,f]of[['i',(e,t)=>e.textContent=t],['p',(e,t)=>e.placeholder=t],['a',(e,t)=>e.setAttribute('aria-label',t)]])document.querySelectorAll(`[data-${a}]`).forEach(e=>f(e,tr(e.dataset[a])));
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===v));
-  chips();people();topicChips();paint();render();if($('rq').value)hits();
+  chips();people();topicChips();paint();render();lastBk();if($('rq').value)hits();
 }
 document.querySelector('.lang').addEventListener('click',e=>{const v=e.target.closest('button')?.dataset.lang;if(v){setLang(v);try{localStorage.setItem(KEY+'-lang',v)}catch{}}});
 function fill(){d.more=(d.more||[]).map(m=>({...m}));for(const e of texts)e.value=d[e.dataset.k]||'';people();topicChips();paint()}
@@ -602,6 +617,43 @@ async function copy(t){
 }
 $('copy').addEventListener('click',()=>copy(B.text));
 $('flds').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.copy;if(k)copy(k==='mail'?B.mail():B[k])});
+/* backup: every saved record in one JSON file */
+const APP='wca-incident-log',saver=window.claude?.use?.('downloads')?.catch?.(()=>null);
+const lastBk=()=>{$('bkl').textContent=L.bk?tr('bkl',new Date(L.bk).toLocaleString(lang==='th'?'th-TH':'en-GB',{dateStyle:'medium',timeStyle:'short'})):tr('bkn')};
+$('bks').addEventListener('click',async()=>{
+  if(!Object.keys(L.items).length)return toast(tr('bke'));
+  const t=new Date(),data=JSON.stringify({app:APP,v:1,at:t.toISOString(),cur:L.cur,items:L.items}),filename=`${APP}-${toInput(t).replace('T','-').replace(':','')}.json`;
+  try{
+    if(window.claude?.use){const s=await saver;if(!s)throw 0;await s.save({filename,data})}
+    else{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}
+  }catch(e){return['declined','rate_limited'].includes(e?.code)?0:toast(tr('bkx'))}
+  L.bk=t.toISOString();keep();lastBk();toast(tr('bkd'));
+});
+/* A file can come from anywhere: take only known fields, each in its own type */
+const str=(v,n=2e4)=>typeof v==='string'?v.slice(0,n):'',num=v=>Number.isFinite(v)?Math.max(0,Math.floor(v)):0,ID=/^[a-z0-9][\w-]{0,99}$/i,isId=v=>typeof v==='string'&&ID.test(v),list=v=>Array.isArray(v)?v.slice(0,500):[];
+const iso=v=>{const t=new Date(typeof v==='string'?v:NaN);return isNaN(t)?new Date().toISOString():t.toISOString()};
+const clean={
+  comp:v=>({name:str(v.name,300)||tr('t2'),at:iso(v.at)}),
+  inc:v=>({...Object.fromEntries(['ev','rd','att','name','wid','grp','what','act','dest','ask','topic'].map(k=>[k,str(v[k])])),dest:Object.hasOwn(DN,v.dest)?v.dest:'note',regs:list(v.regs).filter(x=>typeof x==='string').map(x=>x.slice(0,40)),wrc:!!v.wrc,wic:!!v.wic,open:!!v.open,more:list(v.more).map(m=>({name:str(m?.name,300),wid:str(m?.wid,20),att:str(m?.att,20)})),comp:v.comp,at:iso(v.at)}),
+  tally:v=>num(v.n)&&str(v.text)&&isId(v.topic)?{comp:v.comp,topic:v.topic,text:str(v.text,500),n:num(v.n)}:null,
+  topic:(v,id)=>isId(v.key)&&id==='topic-'+v.key?{v:num(v.v),key:v.key,name:str(v.name,200)||v.key,code:str(v.code,5)||'C',lines:list(v.lines).filter(x=>typeof x==='string'&&x).map(x=>x.slice(0,500)),ord:Number.isFinite(v.ord)?v.ord:99,hidden:!!v.hidden}:null,
+  widget:v=>({comp:v.comp,seq:num(v.seq),counts:Object.fromEntries(Object.entries(v.counts||{}).filter(([k,n])=>k.includes('|')&&num(n)).map(([k,n])=>[k,num(n)]))})};
+function restore(text){
+  let f;try{f=JSON.parse(text)}catch{}
+  if(f?.app!==APP||!f.items||typeof f.items!=='object')return toast(tr('bkb'));
+  const inn={},was=[],cur=L.cur,now=Date.now();
+  for(const[id,v]of Object.entries(f.items))if(isId(id)&&v&&typeof v==='object'&&Object.hasOwn(clean,v.kind)){const c=clean[v.kind](v,id);if(c)inn[id]={kind:v.kind,...c,upd:Math.min(num(v.upd),now)}}
+  for(const[id,v]of Object.entries(inn)){
+    if('comp'in v&&!(isId(v.comp)&&(inn[v.comp]||L.items[v.comp])?.kind==='comp'))continue;
+    const o=L.items[id];if(o&&(o.kind!==v.kind||(o.upd||0)>=v.upd))continue;
+    was.push([id,o]);put(id,v);L.items[id].upd=v.upd;
+  }
+  if(!was.length)return toast(tr('bk0'));
+  if(!L.items[L.cur]&&L.items[f.cur]?.kind==='comp')L.cur=f.cur;
+  commit();counts(true);toast(tr('bk1',was.length),()=>{was.forEach(([id,o])=>{put(id,o||null);if(o)L.items[id].upd=o.upd});L.cur=cur;commit();counts(true)});
+}
+$('bkr').addEventListener('click',()=>$('bkf').click());
+$('bkf').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;let t='';try{t=await f.text()}catch{}e.target.value='';restore(t)});
 addEventListener('online',flush);
 fetch('regs.json').then(r=>r.json()).then(j=>{R=j;RT=Object.fromEntries(j);paint();if($('rq').value)hits()}).catch(()=>{});
 let started=false;
