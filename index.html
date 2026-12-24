@@ -133,7 +133,7 @@ header{padding:10px 16px}header>.in{display:flex;flex-direction:column}
 .one .top{order:9;margin-top:12px}.one .top h1{display:none}
 #hm{display:block;flex:none;width:46px;min-height:46px;padding:0;font-size:22px;line-height:1}
 #cview select{flex:1 1 calc(100% - 54px);max-width:none}
-.one:not(.mo) :is(#cadd,#cren,#cdel),.one:not(.mo):not(.bad) .top,.one.bad:not(.mo) .lang{display:none}
+.one:not(.mo) :is(#cadd,#cren,#cend,#cdel),.one:not(.mo):not(.bad) .top,.one.bad:not(.mo) .lang{display:none}
 main{padding:14px 16px 48px;gap:36px}.tabs{margin-bottom:12px}.tabs button{min-height:46px}
 #fh.new{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #log fieldset,#log .row{margin-top:16px}#log .evf{margin-top:0!important}#log .row{gap:14px}
@@ -148,15 +148,18 @@ main{padding:14px 16px 48px;gap:36px}.tabs{margin-bottom:12px}.tabs button{min-h
 .pic [data-pic]{display:block;width:76px;height:76px;padding:0;overflow:hidden;background:var(--fill)}.pic img{display:block;width:100%;height:100%;object-fit:cover;font-size:12px}
 .pic [data-rpic]{position:absolute;top:-6px;right:-6px;min-height:0;width:30px;height:30px;padding:0;border-radius:50%;background:var(--bg);line-height:1}
 #hist{margin-top:10px;padding:10px 12px;background:var(--fill);border-radius:6px;font-size:14px}#hist p{margin:6px 0;overflow-wrap:anywhere}#hist button{font-size:14px}
+#trp{margin-top:10px;padding:14px;background:var(--fill);border-radius:6px}#trp .lab{margin-top:14px}#trp button{margin-top:8px}
+.comp .chk{flex:1 1 100%}.comp .chk input{flex:none}
 .sh{display:flex;flex-wrap:wrap;gap:8px}
 #pv{border:0;padding:12px;border-radius:6px;background:var(--bg);color:var(--ink);max-width:min(96vw,1000px)}#pv::backdrop{background:#000c}#pv img{display:block;max-width:100%;max-height:78vh;max-height:78dvh;margin:0 auto 12px}
 footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:16px}
 </style></head><body>
 <header><div class="in">
 <div class="top"><h1 data-i="h1">Incident log</h1><span class="tr"><span id="sync" role="status">Connecting…</span><span class="lang" role="group" aria-label="ภาษา / Language"><button type="button" data-lang="th" lang="th" aria-pressed="false">ไทย</button><button type="button" data-lang="en" lang="en" aria-pressed="true">English</button></span></span></div>
-<div class="comp" id="cview"><select id="comp" aria-label="Competition" data-a="comp"></select><button type="button" id="hm" aria-label="Menu" data-a="hm" aria-expanded="false">⋯</button><button id="cadd" data-i="cadd">Add</button><button id="cren" data-i="cren">Rename</button><button id="cdel" data-i="cdel">Delete</button></div>
+<div class="comp" id="cview"><select id="comp" aria-label="Competition" data-a="comp"></select><button type="button" id="hm" aria-label="Menu" data-a="hm" aria-expanded="false">⋯</button><button id="cadd" data-i="cadd">Add</button><button id="cren" data-i="cren">Rename</button><button id="cend" data-i="cend">Close</button><button id="cdel" data-i="cdel">Delete</button></div>
 <form class="comp" id="cform" hidden><input id="cname" aria-label="Competition name" data-a="cn1" placeholder="Competition name" data-p="cn2" autocomplete="off"><button class="go" data-i="ok">Save</button><button type="button" id="ccancel" data-i="cancel">Cancel</button></form>
 <div class="comp" id="cask" role="alertdialog" aria-labelledby="caskt" hidden><p id="caskt"></p><button type="button" id="cno" data-i="cancel">Cancel</button><button type="button" class="dng" id="cyes" data-i="cdel">Delete</button></div>
+<div class="comp" id="eask" role="alertdialog" aria-labelledby="easkt" hidden><p id="easkt"></p><label class="chk" id="epl"><input type="checkbox" id="epic"><span></span></label><button type="button" id="eno" data-i="cancel">Cancel</button><button type="button" class="go" id="eyes" data-i="cend">Close</button></div>
 <div id="wbox" hidden><p class="wl" id="wlab" data-i="wl">Or pick a competition from the WCA website that you are a Delegate for</p>
 <form class="comp" id="wform"><input id="wme" aria-label="Your WCA ID" data-a="wme" placeholder="Your WCA ID" data-p="wme" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10"><button data-i="wget">Get my competitions</button></form>
 <div id="wres" role="region" aria-labelledby="wlab" hidden></div></div>
@@ -200,7 +203,10 @@ footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding
 <input id="q" type="search" aria-label="Search" data-a="qa" placeholder="Search names, details, regulations" data-p="qp"><div class="chips" id="flt"></div><div id="items"></div></section>
 <section class="rep" id="report" aria-labelledby="rh"><div class="lh"><h2 id="rh" data-i="rep">For the Delegate report</h2><div class="sh"><button class="pri" id="copy" data-i="copyi">Copy Incidents section</button><button type="button" id="shr" data-i="shr" hidden>Share</button></div></div>
 <div class="checks" style="margin-top:8px"><label class="chk"><input type="checkbox" id="oname"><span data-i="on">Competitor names</span></label><label class="chk"><input type="checkbox" id="olink"><span data-i="ol">Regulation links</span></label><label class="chk"><input type="checkbox" id="otime"><span data-i="ot">Times</span></label></div>
-<div id="warns"></div><pre id="out" tabindex="0" aria-label="Report text preview" data-a="outa"></pre>
+<div id="warns"></div><button type="button" id="trb" data-i="trb" aria-expanded="false" aria-controls="trp" style="margin-top:8px" hidden>Translate the Thai text</button>
+<div id="trp" hidden><p class="hint" data-i="trh">Copy this into a translator you trust. Names from the log and the competitor list are replaced by marks such as [P1]. Check for nicknames and other private details first.</p>
+<label class="lab" for="trs" data-i="tr1">1. Copy the Thai text</label><textarea id="trs" rows="6"></textarea><button type="button" id="trc" data-i="cp">Copy</button>
+<label class="lab" for="trt" data-i="tr2">2. Paste the translation, with the numbers and marks</label><textarea id="trt" rows="6"></textarea><p class="warn" id="trm" role="status" hidden></p><button type="button" class="pri" id="tra" data-i="tra">Put it into the incidents</button></div><pre id="out" tabindex="0" aria-label="Report text preview" data-a="outa"></pre>
 <div id="flds"></div></section>
 </div></div>
 <section class="in" id="bk" style="width:100%" aria-labelledby="bkt"><h2 id="bkt" data-i="bk">Backup</h2><p class="hint" style="max-width:70ch;margin-top:6px" data-i="bkh">Puts every competition on this page into one file.</p>
@@ -233,6 +239,22 @@ const T={"h1":["บันทึก incident","Incident log"],
 "prl":["โหลดใหม่","Reload"],
 "pnew":["ยังไม่มี WCA ID","No WCA ID yet"],
 "hm":["เมนู","Menu"],
+"pvx":["ติ๊ก \"ยังต้องตามต่อ\" ให้แล้ว","Marked as needing follow-up"],
+"trb":["แปลข้อความไทย","Translate the Thai text"],
+"trh":["คัดลอกไปวางในตัวแปลที่คุณไว้ใจ ชื่อที่อยู่ในบันทึกและในรายชื่อผู้แข่งขันถูกแทนด้วยเครื่องหมาย เช่น [P1] แล้ว แต่ชื่อเล่นและข้อมูลส่วนตัวอื่นต้องตรวจเองก่อนส่ง","Copy this into a translator you trust. Names from the log and the competitor list are replaced by marks such as [P1]. Check for nicknames and other private details first."],
+"tr1":["1. คัดลอกข้อความไทย","1. Copy the Thai text"],
+"tr2":["2. วางคำแปล โดยคงเลขและเครื่องหมายไว้","2. Paste the translation, with the numbers and marks"],
+"tra":["ใส่กลับใน incident","Put it into the incidents"],
+"tr3":["ใส่คำแปลแล้ว {0} ข้อความ","Translations put in: {0}"],
+"tr4":["ยังไม่ได้ใส่ {0} ข้อความ เพราะไม่พบเลขข้อ ยังมีภาษาไทย หรือเครื่องหมาย [P…] หาย","Not put in: {0}. The number is missing, Thai text remains, or a [P…] mark is gone"],
+"cend":["ปิดงาน","Close"],
+"cre":["เปิดงานอีกครั้ง","Reopen"],
+"cgr":["ปิดแล้ว","Closed"],
+"eq":["ปิด \"{0}\" หรือไม่ งานจะย้ายไปอยู่กลุ่ม \"ปิดแล้ว\" ข้อมูลยังอยู่และเปิดอีกครั้งได้","Close \"{0}\"? It moves to the Closed group. Its entries stay, and it can be reopened."],
+"eq1":["ยังมี incident ที่ต้องตามต่อ {0} รายการ","Incidents that still need follow-up: {0}"],
+"eq2":["ลบรูปทั้งหมดของงานนี้ด้วย ({0} รูป)","Also delete all photos of this competition ({0})"],
+"ed1":["ปิดงานแล้ว: {0}","Closed: {0}"],
+"ed2":["เปิดงานอีกครั้งแล้ว: {0}","Reopened: {0}"],
 "ph":["รูป","Photo"],
 "pha":["แนบรูป","Add photos"],
 "phh":["รูปเก็บในเครื่องนี้และในไฟล์สำรอง ไม่ลงในข้อความรายงาน","Photos stay on this device and in backup files. They are not in the report text."],
@@ -426,6 +448,7 @@ const PRE=[
 [['โต้แย้งคำตัดสิน','Disputed ruling'],'The competitor disputed the ruling.',['2n']],
 [['ความประพฤติ','Conduct'],'There was a conduct issue at the competition.',['2k'],'wic']];
 const ACT=[[['ให้ extra','Extra granted'],'Extra granted.',['11e']],[['ให้ provisional extra','Provisional extra'],'Provisional extra granted.',['11e3']],[['ไม่ให้ extra','No extra'],'No extra granted.'],['+2','+2 penalty.'],['DNF','DNF.'],[['ผลคงเดิม','Result stands'],'Result stands.'],[['ตักเตือน','Warning'],'Warning given.']];
+const PROV=ACT[1];let opAuto=false;
 const IN=['ลงรายงาน','In the report'],OUT=['ไม่ลงรายงาน','Not in the report'];
 const DE=[['note','Noteworthy',IN],['common','Common incident',IN],['fb',['ขอ feedback','Needs feedback'],['ลงรายงาน ถาม WRC/WIC','In the report, asks WRC/WIC']],['wic',['ส่ง WIC เอง','Send to WIC privately'],OUT],['skip',['เก็บไว้ดูเอง','Keep for myself'],OUT]];
 const DN=Object.fromEntries(DE.map(d=>[d[0],d[1]]));
@@ -459,7 +482,8 @@ document.addEventListener('visibilitychange',()=>document.hidden||catchUp());
 
 const pad=n=>String(n).padStart(2,'0');
 const toInput=iso=>{const t=new Date(iso);return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}T${pad(t.getHours())}:${pad(t.getMinutes())}`};
-const comps=()=>Object.entries(L.items).filter(([,v])=>v.kind==='comp').sort((a,b)=>a[1].at<b[1].at?1:-1);
+/* newest first, closed ones (done) last */
+const comps=()=>Object.entries(L.items).filter(([,v])=>v.kind==='comp').sort((a,b)=>!!a[1].done-!!b[1].done||(a[1].at<b[1].at?1:-1));
 const incs=()=>Object.entries(L.items).filter(([,v])=>v.kind==='inc'&&v.comp===L.cur).map(([id,v])=>({...blank(),...v,id})).sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:a.id<b.id?-1:1);
 
 const topics=()=>{const m=Object.fromEntries(TOP.map(([key,name,code,a,b],n)=>[key,{key,name,code,lines:[...a,...b],ord:n,hidden:false}]));
@@ -551,11 +575,12 @@ function build(){
 let B;
 function render(){
   const cs=comps();if(!L.items[L.cur]&&cs.length)L.cur=cs[0][0];
-  $('comp').innerHTML=cs.map(([id,c])=>`<option value="${esc(id)}"${id===L.cur?' selected':''}>${esc(c.name)}</option>`).join('');
-  if(cmode==='del'&&L.cur!==delId)cmode='';
+  const opt=v=>cs.filter(([,c])=>!!c.done===v).map(([id,c])=>`<option value="${esc(id)}"${id===L.cur?' selected':''}>${esc(c.name)}</option>`).join(''),shut=opt(true);
+  $('comp').innerHTML=opt(false)+(shut&&`<optgroup label="${tr('cgr')}">${shut}</optgroup>`);$('cend').textContent=tr(L.items[L.cur]?.done?'cre':'cend');
+  const isAsk=['del','end'].includes(cmode);if(isAsk&&L.cur!==delId)cmode='';
   if(!cs.length&&!cmode){cmode='first';$('cname').value='';$('wme').value=L.opt.me||''}
   if(cs.length&&cmode==='first'&&document.activeElement!==$('cname'))cmode='';
-  $('cview').hidden=!!cmode;HD.classList.toggle('one',cmode!=='first');$('cform').hidden=!cmode||cmode==='del';$('cask').hidden=cmode!=='del';if(cmode==='del')paintAsk();$('ccancel').hidden=!cs.length;
+  $('cview').hidden=!!cmode;HD.classList.toggle('one',cmode!=='first');$('cform').hidden=!cmode||['del','end'].includes(cmode);$('eask').hidden=cmode!=='end';if(cmode==='end')paintEnd();$('cask').hidden=cmode!=='del';if(cmode==='del')paintAsk();$('ccancel').hidden=!cs.length;
   $('wbox').hidden=!canWca||!['add','first'].includes(cmode);if(!$('wbox').hidden)paintW();
   paintEv();
   if(wcaOf()!==pcur){pcur=wcaOf();getP()}
@@ -579,6 +604,7 @@ function render(){
   if(nf.length)W.push(tr('w2',nos(nf)));
   if(op.length)W.push(tr('w3',nos(op)));if(em.length)W.push(tr('w4',nos(em)));if(th.length)W.push(tr('w5',nos(th)));
   $('warns').innerHTML=W.map(w=>`<p class="warn">${esc(w)}</p>`).join('');
+  $('trb').hidden=!th.length;if(!$('trp').hidden&&(!th.length||trC!==L.cur))trShow(false);
   const f=(k,l,v)=>`<div class="fld"><div><span class="hint">${l}</span><br><b>${esc(v)}</b></div><div class="sh"><button data-copy="${k}">${tr('cp')}</button>${k==='mail'&&canShare?`<button data-share>${tr('shr')}</button>`:''}</div></div>`;
   $('flds').innerHTML=(B.wrc?f('wrc',tr('f3'),B.wrc):'')+(B.wic?f('wic',tr('f4'),B.wic):'')+(B.pv.length?f('mail',tr('f5'),tr('f6',B.pv.length)):'');
   $('fh').textContent=d.id?tr('h3'):tr('h2');$('fh').classList.toggle('new',!d.id);$('save').textContent=d.id?tr('sv2'):tr('sv');$('clear').textContent=d.id?tr('cancel'):tr('clr');
@@ -656,6 +682,40 @@ async function unpackPics(ph){
   return n;
 }
 
+/* Thai text of the report, to be translated in another app. Names go out as [P1], [P2]… and come back as they were; a Thai name of a person in the incident comes back as the name in the log */
+let trG=[],trC='';
+const reEsc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function maskOf(i){
+  const own=ppl(i),all=P[wcaOf()]?.p||[],m=new Map(),add=(t,back)=>{t=t.trim();if(t.length>2&&!m.has(t.toLowerCase()))m.set(t.toLowerCase(),[t,back||''])};
+  const local=x=>/\(([^()]*)\)\s*$/.exec(x[0])?.[1]||'',parts=(t,back)=>t.split(/\s+/).forEach(w=>(thai(w)?w.length>3:w.length>2)&&add(w,back));
+  for(const o of own){const n=o.name.trim(),x=all.find(x=>o.wid.trim()?x[1]===o.wid.trim():n&&nk(x[0])===nk(n)),l=x?local(x):'';if(n)add(n);if(l)add(l,n);parts(n);parts(l,n)}
+  for(const j of incs())for(const o of ppl(j))if(o.name.trim())add(o.name);
+  for(const x of all){add(ROMAN(x[0]));const l=local(x);if(l)add(l,ROMAN(x[0]))}
+  const L2=[...m.values()].sort((a,b)=>b[0].length-a[0].length),re=new RegExp(['\\b\\d{4}[A-Z]{4}\\d{2}\\b',...L2.map(([t])=>thai(t)?reEsc(t):'(?<![\\p{L}\\p{M}])'+reEsc(t)+'(?![\\p{L}\\p{M}])')].join('|'),'giu');
+  return re2=>t=>t.replace(re,w=>{const back=m.get(w.toLowerCase())?.[1]||w;let n=re2.indexOf(back);if(n<0)n=re2.push(back)-1;return`[P${n+1}]`});
+}
+function trMake(){
+  trC=L.cur;trG=[];const names=[];
+  for(const i of[...B.fb,...B.nt,...B.cm]){let f;for(const k of['what','act','ask'])if(thai(i[k])){f??=maskOf(i)(names);trG.push({id:i.id,k,was:i[k],out:f(i[k].trim())})}}
+  trG.names=names;$('trt').value='';
+  $('trs').value=trG.length?'Translate into English. Keep every [number] and [P] mark.\n\n'+trG.map((g,n)=>`[${n+1}] ${g.out}`).join('\n\n'):'';
+}
+const trShow=v=>{$('trp').hidden=!v;$('trb').setAttribute('aria-expanded',v);$('trm').hidden=true;if(v)trMake()};
+$('trb').addEventListener('click',()=>trShow($('trp').hidden));
+$('trc').addEventListener('click',()=>copy($('trs').value));
+$('tra').addEventListener('click',()=>{
+  const got={},was=[],marks=t=>[...new Set([...t.matchAll(/\[\s*P\s*(\d+)\s*\]/gi)].map(x=>+x[1]))].sort().join();
+  const a=$('trt').value.replace(/[【［]/g,'[').replace(/[】］]/g,']').split(/^\s*\[\s*(\d+)\s*\]/m);if(!$('trt').value.trim())return $('trt').focus();
+  for(let n=1;n<a.length;n+=2)got[a[n]]=a[n]in got?'':a[n+1].trim();
+  let done=0;
+  trG.forEach((g,n)=>{const t=got[n+1],v=L.items[g.id];if(!t||thai(t)||marks(t)!==marks(g.out)||v?.[g.k]!==g.was)return;
+    const x=t.replace(/\[\s*P\s*(\d+)\s*\]/gi,(_,q)=>trG.names[q-1]);if(!was.some(([i])=>i===g.id))was.push([g.id,v]);
+    put(g.id,{...v,[g.k]:x});if(d.id===g.id&&d[g.k]===g.was)d[g.k]=x;done++});
+  const left=trG.length-done;
+  if(done){if(d.id)fill();commit();toast(tr('tr3',done),()=>{was.forEach(([i,v])=>{if(!L.items[i])return;put(i,v);if(d.id===i)for(const k of['what','act','ask'])d[k]=v[k]});if(d.id)fill();commit();trMake()});if(left)trMake();else trShow(false)}
+  if(left){$('trm').textContent=tr('tr4',left);$('trm').hidden=false}
+});
+
 /* form */
 function chips(){
 $('evs').innerHTML=EV.map(e=>`<button type="button" data-ev="${e[0]}" title="${e[1]}"><i class="cubing-icon ${e[0]==='fto'?'unofficial':'event'}-${e[0]}" aria-hidden="true"></i>${e[2]}</button>`).join('');
@@ -721,7 +781,7 @@ $('mt').addEventListener('click',()=>{mo=!mo;if(!d.id){L.opt.mb=mo;keep()}paintM
 const menu=v=>{HD.classList.toggle('mo',v);$('hm').setAttribute('aria-expanded',v)};
 $('hm').addEventListener('click',()=>menu(!HD.classList.contains('mo')));
 HD.addEventListener('keydown',e=>{if(e.key==='Escape'&&HD.classList.contains('mo')){menu(false);$('hm').focus()}});
-for(const i of['cadd','cren','cdel'])$(i).addEventListener('click',()=>menu(false));
+for(const i of['cadd','cren','cend','cdel'])$(i).addEventListener('click',()=>menu(false));
 $('comp').addEventListener('change',()=>menu(false));
 document.addEventListener('pointerdown',e=>{if(!HD.contains(e.target))menu(false)});
 function paint(){
@@ -741,7 +801,7 @@ function setLang(v){
   chips();people();topicChips();paint();render();lastBk();closeP();paintP();if($('rq').value)hits();
 }
 document.querySelector('.lang').addEventListener('click',e=>{const v=e.target.closest('button')?.dataset.lang;if(v){setLang(v);try{localStorage.setItem(KEY+'-lang',v)}catch{}}});
-function fill(){d.more=(d.more||[]).map(m=>({...m}));d.pics=d.pics||[];for(const e of texts)e.value=d[e.dataset.k]||'';$('name').fromList='';grpAuto=d.grp&&d.grp===groupOf()?d.grp:'';mo=!!(d.id||L.opt.mb);people();topicChips();paint()}
+function fill(){d.more=(d.more||[]).map(m=>({...m}));d.pics=d.pics||[];opAuto=false;for(const e of texts)e.value=d[e.dataset.k]||'';$('name').fromList='';grpAuto=d.grp&&d.grp===groupOf()?d.grp:'';mo=!!(d.id||L.opt.mb);people();topicChips();paint()}
 const changed=()=>{paint();keep()};
 $('more').addEventListener('input',e=>{const{m,n}=e.target.dataset;if(m==='wid')e.target.value=e.target.value.toUpperCase();d.more[n][m]=e.target.value;paintH();keep()});
 $('addp').addEventListener('click',()=>{d.more.push({name:'',wid:'',att:''});people();paintEv();keep();$('m-name-'+(d.more.length-1)).focus()});
@@ -776,7 +836,7 @@ $('tops').addEventListener('submit',e=>{e.preventDefault();const f=e.target,[a,c
 const toggleText=(k,s)=>{d[k]=d[k].includes(s)?d[k].replace(s,'').replace(/ {2,}/g,' ').trim():(d[k].trim()+' '+s).trim();$(k).value=d[k]};
 const addRegs=a=>{for(const r of a||[])if(!d.regs.includes(r))d.regs.push(r)};
 for(const e of texts)e.addEventListener('input',()=>{if(e.id==='wid'){const p=e.selectionStart;e.value=e.value.toUpperCase();e.setSelectionRange(p,p)}d[e.dataset.k]=e.value;changed()});
-for(const k of['wrc','wic','open'])$(k).addEventListener('change',e=>{d[k]=e.target.checked;changed()});
+for(const k of['wrc','wic','open'])$(k).addEventListener('change',e=>{d[k]=e.target.checked;if(k==='open')opAuto=false;changed()});
 $('log').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const s=b.dataset;
   if(s.ev==='none'){d.ev='';autoGrp();return changed()}
@@ -786,6 +846,8 @@ $('log').addEventListener('click',e=>{
   if(s.rmp){d.more.splice(s.rmp,1);people();paintEv();paintH();return keep()}
   if(b.id==='hgo')return narrow(d);
   if(s.pre||s.act){const p=(s.pre?PRE:ACT)[s.pre||s.act],k=s.pre?'what':'act',on=!d[k].includes(p[1]);toggleText(k,p[1]);
+    /* a provisional extra waits for a decision on which result counts */
+    if(p===PROV){if(on&&!d.open){d.open=opAuto=true;toast(tr('pvx'))}else if(!on&&opAuto)d.open=opAuto=false}
     if(on){addRegs(p[2]);if(p[3])d.dest=p[3];if(s.pre&&!d.topic)d.topic=PT[s.pre]||''}else d.regs=d.regs.filter(r=>!(p[2]||[]).includes(r));return changed()}
   if(s.rm){d.regs=d.regs.filter(r=>r!==s.rm);return changed()}
   if(s.add){addRegs([s.add]);$('rq').value='';hits();$('rq').focus();return changed()}
@@ -809,11 +871,11 @@ function fromWidget(to){
   const id='w-'+m[1],seq=parseInt(m[2],36),rec=L.items[id],old=rec&&L.items[rec.comp]?rec:null,now={},clr={};
   for(const x of m[4].split('-').slice(1))clr[TOP['abcde'.indexOf(x[1])][0]]=parseInt(x.slice(2),36);
   for(const x of m[3].split('-').slice(1)){const t=TOP['abcde'.indexOf(x[0])],text=[...t[3],...t[4]][parseInt(x[1],36)],n=parseInt(x.slice(2),36);if(text&&n<1000)now[t[0]+'|'+text]=n}
-  const all=Object.values(now).reduce((a,n)=>a+n,0),cs=comps(),bar=$('wbar');bar.hidden=true;
+  const all=Object.values(now).reduce((a,n)=>a+n,0),cn=comps(),cs=cn.some(([,c])=>!c.done)?cn.filter(([,c])=>!c.done):cn,bar=$('wbar');bar.hidden=true;
   if(old&&old.seq>=seq){if(L.cur!==old.comp){L.cur=old.comp;keep();render()}return toast(tr('ws'))}
   if(!old&&!all)return;
   if(!old&&!to&&cs.length>1){bar.hidden=false;bar.innerHTML=`<strong>${esc(tr('wq',all))}</strong><div class="chips">${cs.map(([i,c])=>`<button type="button" data-w="${esc(i)}">${esc(c.name)}</button>`).join('')}</div>`;return}
-  if(old||to)L.cur=old?old.comp:to;needComp();
+  if(old||to)L.cur=old?old.comp:to;else if(cs.length===1)L.cur=cs[0][0];needComp();
   if(d.id&&L.items[d.id]?.comp!==L.cur){d=blank();fill()}
   const had=Object.fromEntries(Object.entries(old?.counts||{}).filter(([k])=>{const t=k.split('|')[0];return(old.clr?.[t]||0)===(clr[t]||0)}));
   for(const k of new Set([...Object.keys(had),...Object.keys(now)])){const diff=(now[k]||0)-(had[k]||0),c=k.indexOf('|'),t=k.slice(0,c),x=k.slice(c+1);if(diff)setN(t,x,(L.items[tid(t,x)]?.n||0)+diff)}
@@ -987,6 +1049,17 @@ const delComp=()=>{const n=incs().length;cmode='';remove([L.cur,...Object.keys(L
 const paintAsk=()=>{const n=incs().length,m=tallies().reduce((a,v)=>a+v.n,0);$('caskt').textContent=tr('dq',L.items[L.cur]?.name||'')+' '+[n&&tr('dq1',n),m&&tr('dq2',m)].filter(Boolean).join(', ')};
 $('cdel').addEventListener('click',()=>{if(!incs().length&&!tallies().length)return delComp();delId=L.cur;cmode='del';render();$('cno').focus()});
 $('cyes').addEventListener('click',()=>{delComp();if(!cmode)$('comp').focus()});
+/* After the report is sent: the competition moves to the Closed group of the list. Photos can go at the same time; the rest stays */
+const picN=()=>canPic?new Set(incs().flatMap(i=>i.pics)).size:0;
+const paintEnd=()=>{const n=incs().filter(i=>i.open).length,m=picN();$('easkt').textContent=tr('eq',L.items[L.cur]?.name||'')+(n?' · '+tr('eq1',n):'');$('epl').hidden=!m;$('epl').lastElementChild.textContent=tr('eq2',m)};
+const setEnd=(v,pics)=>{const c=L.cur,was=[[c,L.items[c]],...(pics?incs().filter(i=>i.pics.length).map(i=>[i.id,L.items[i.id]]):[])];
+  for(const[i,o]of was)put(i,i===c?{...o,done:v}:{...o,pics:[]});
+  if(d.id){d=blank();fill()}const next=v&&comps().find(([,o])=>!o.done);if(next)L.cur=next[0];cmode='';flt='all';commit();counts(true);
+  toast(tr(v?'ed1':'ed2',was[0][1].name),()=>{for(const[i,o]of was)if(L.items[i])put(i,o);L.cur=c;commit();counts(true)})};
+$('cend').addEventListener('click',()=>{if(!L.items[L.cur])return;if(L.items[L.cur].done)return setEnd(false);delId=L.cur;cmode='end';$('epic').checked=false;render();$('eno').focus()});
+$('eyes').addEventListener('click',()=>{setEnd(true,!$('epl').hidden&&$('epic').checked);$('comp').focus()});
+const endNo=()=>{cmode='';render();$(MQ.matches?'hm':'cend').focus()};
+$('eno').addEventListener('click',endNo);$('eask').addEventListener('keydown',e=>{if(e.key==='Escape')endNo()});
 const delNo=()=>{cmode='';render();$('cdel').focus()};
 $('cno').addEventListener('click',delNo);
 $('cask').addEventListener('keydown',e=>{if(e.key==='Escape')delNo()});
@@ -1009,7 +1082,7 @@ $('pvs').addEventListener('click',()=>{const n=`incident-${toInput(new Date()).r
 /* One competition for another Delegate. A .txt name, since Chrome does not share .json files. Making the file can take longer than a press allows: then it is kept for the next press */
 $('shc').addEventListener('click',async()=>{
   if(!L.items[L.cur])return toast(tr('bke'));
-  const items=Object.fromEntries(Object.entries(L.items).filter(([id,v])=>id===L.cur||v.kind==='topic'||v.comp===L.cur&&!['wic','skip'].includes(v.dest)));
+  const items=Object.fromEntries(Object.entries(L.items).filter(([id,v])=>id===L.cur||v.kind==='topic'||v.comp===L.cur&&!['wic','skip'].includes(v.dest)).map(([id,v])=>[id,id===L.cur?{...v,done:undefined}:v]));
   const base=APP+'-'+(str(L.items[L.cur].wca)||toInput(new Date()).slice(0,10));let f=shFile,gone=0;
   if(!f){const cur=L.cur,k=await packPics(items);gone=k.gone;f=new File([JSON.stringify({app:APP,v:1,at:new Date().toISOString(),cur,items,photos:k.photos})],base+'.txt',{type:'text/plain'})}
   if(gone)toast(tr('phb',gone));
@@ -1035,7 +1108,7 @@ $('bks').addEventListener('click',async()=>{
 const str=(v,n=2e4)=>typeof v==='string'?v.slice(0,n):'',num=v=>Number.isFinite(v)?Math.max(0,Math.floor(v)):0,ID=/^[a-z0-9][\w-]{0,99}$/i,isId=v=>typeof v==='string'&&ID.test(v),list=v=>Array.isArray(v)?v.slice(0,500):[];
 const iso=v=>{const t=new Date(typeof v==='string'?v:NaN);return isNaN(t)?new Date().toISOString():t.toISOString()};
 const clean={
-  comp:v=>({name:str(v.name,300)||tr('t2'),at:iso(v.at),...(/^\w{1,100}$/.test(str(v.wca))&&{wca:v.wca,evs:evIds(v.evs)})}),
+  comp:v=>({name:str(v.name,300)||tr('t2'),at:iso(v.at),...(v.done===true&&{done:true}),...(/^\w{1,100}$/.test(str(v.wca))&&{wca:v.wca,evs:evIds(v.evs)})}),
   inc:v=>({...Object.fromEntries(['ev','rd','att','name','wid','grp','what','act','dest','ask','topic'].map(k=>[k,str(v[k])])),dest:Object.hasOwn(DN,v.dest)?v.dest:'note',regs:list(v.regs).filter(x=>typeof x==='string').map(x=>x.slice(0,40)),wrc:!!v.wrc,wic:!!v.wic,open:!!v.open,pics:list(v.pics).filter(isId).slice(0,PMAX),more:list(v.more).map(m=>({name:str(m?.name,300),wid:str(m?.wid,20),att:str(m?.att,20)})),comp:v.comp,at:iso(v.at)}),
   tally:v=>num(v.n)&&str(v.text)&&isId(v.topic)?{comp:v.comp,topic:v.topic,text:str(v.text,500),n:num(v.n)}:null,
   topic:(v,id)=>isId(v.key)&&id==='topic-'+v.key?{v:num(v.v),key:v.key,name:str(v.name,200)||v.key,code:str(v.code,5)||'C',lines:list(v.lines).filter(x=>typeof x==='string'&&x).map(x=>x.slice(0,500)),ord:Number.isFinite(v.ord)?v.ord:99,hidden:!!v.hidden}:null,

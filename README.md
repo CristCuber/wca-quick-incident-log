@@ -20,6 +20,12 @@ Share, on devices that have a share sheet, sends the report text to another app.
 
 When a competitor already has other incidents at the open competition, the form lists them, and says so if a warning was given. People are matched by WCA ID. Where one is missing, the name is used and the line says that it may be another person.
 
+Pressing Provisional extra also marks the incident as needing follow-up, since it still has to be decided which result counts.
+
+When the report has Thai text, Translate the Thai text collects it for a translator of your choice and puts the pasted translation back into the incidents. The page sends nothing itself. Names from the log and the competitor list are replaced by marks such as [P1]; nicknames and other private details have to be checked by hand.
+
+After the report is sent, Close moves a competition to the Closed group of the list, and can delete its photos. Its entries stay, and it can be reopened.
+
 - `index.html`: the whole app, with no build step
 - `sw.js`: saves the page on the device, so that it opens with no connection after the first visit
 - `regs.json`: numbers and texts of the WCA Regulations and Guidelines, version of April 1, 2026
