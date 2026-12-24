@@ -144,6 +144,12 @@ main{padding:14px 16px 48px;gap:36px}.tabs{margin-bottom:12px}.tabs button{min-h
 #mt{display:flex}.save{margin:16px -16px 0;padding:10px 16px}
 #toast{top:10px;bottom:auto}
 }
+.pics{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}.pics:empty{display:none}.pic{position:relative}
+.pic [data-pic]{display:block;width:76px;height:76px;padding:0;overflow:hidden;background:var(--fill)}.pic img{display:block;width:100%;height:100%;object-fit:cover;font-size:12px}
+.pic [data-rpic]{position:absolute;top:-6px;right:-6px;min-height:0;width:30px;height:30px;padding:0;border-radius:50%;background:var(--bg);line-height:1}
+#hist{margin-top:10px;padding:10px 12px;background:var(--fill);border-radius:6px;font-size:14px}#hist p{margin:6px 0;overflow-wrap:anywhere}#hist button{font-size:14px}
+.sh{display:flex;flex-wrap:wrap;gap:8px}
+#pv{border:0;padding:12px;border-radius:6px;background:var(--bg);color:var(--ink);max-width:min(96vw,1000px)}#pv::backdrop{background:#000c}#pv img{display:block;max-width:100%;max-height:78vh;max-height:78dvh;margin:0 auto 12px}
 footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:16px}
 </style></head><body>
 <header><div class="in">
@@ -165,14 +171,15 @@ footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding
 <div class="row" id="rmain">
 <div><span class="lab" data-i="rd">Round</span><div class="chips" id="rds"></div><p class="hint" id="rdh" style="margin-top:6px" hidden></p></div>
 <div><span class="lab">Attempt</span><div class="chips" id="ats"></div></div>
-<div><label class="lab" for="name" data-i="nm">Competitor</label><div class="pf"><input id="name" data-k="name" autocomplete="off"></div><div class="hint" id="pst" hidden><span></span><button type="button" id="prel" data-i="prl">Reload</button></div></div>
+<div><label class="lab" for="name" data-i="nm">Competitor</label><div class="pf"><input id="name" data-k="name" autocomplete="off"></div><div class="hint" id="pst" hidden><span></span><button type="button" id="prel" data-i="prl">Reload</button></div><div id="hist" role="region" aria-label="Earlier incidents" data-a="hh" hidden></div></div>
 <div id="fw"><label class="lab" for="wid">WCA ID</label><input id="wid" data-k="wid" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" placeholder="Leave blank for newcomers" data-p="widp"><p class="hint" id="widw" hidden data-i="widw">Usually a 4-digit year, 4 letters, then 2 digits</p></div>
 <div id="fg"><label class="lab" for="grp" data-i="grp">Group</label><input id="grp" data-k="grp" autocomplete="off" placeholder="e.g. 2" data-p="grpp"><p class="hint" id="grph" data-i="grph" hidden>From the WCA group list</p></div>
 <div id="ft"><label class="lab" for="when" data-i="when">Time of incident</label><input id="when" data-k="when" type="datetime-local"><p class="hint" data-i="whenh">Blank = the time you save</p></div>
 </div>
 <div id="more"></div><button type="button" id="addp" data-i="addp" style="margin-top:12px">Add another competitor</button>
 <fieldset><legend data-i="what">What happened</legend><div class="chips" id="pres"></div>
-<textarea id="what" data-k="what" rows="4" aria-label="What happened" data-a="whata" placeholder="Tap a topic above to add a sentence, then write the details" data-p="whatp"></textarea></fieldset>
+<textarea id="what" data-k="what" rows="4" aria-label="What happened" data-a="whata" placeholder="Tap a topic above to add a sentence, then write the details" data-p="whatp"></textarea>
+<div id="pbar" hidden><div class="pics" id="pics"></div><button type="button" id="padd" data-i="pha" style="margin-top:10px">Add photos</button><input type="file" id="pfile" accept="image/*" multiple hidden><p class="hint" style="margin-top:6px" data-i="phh">Photos stay on this device and in backup files. They are not in the report text.</p></div></fieldset>
 <button type="button" id="mt" aria-expanded="false" aria-controls="mb"><span><b data-i="mtl">More: decision, regulations, where it goes</b><span class="hint" id="msum"></span></span><i aria-hidden="true"></i></button>
 <div id="mb"><div class="row" id="rmob"></div>
 <fieldset><legend data-i="act">Decision</legend><div class="chips" id="acts"></div>
@@ -191,15 +198,17 @@ footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding
 <div class="right">
 <section id="list" aria-labelledby="lh"><div class="lh"><h2 id="lh" data-i="list">Incidents</h2><span class="hint" id="cnt"></span></div>
 <input id="q" type="search" aria-label="Search" data-a="qa" placeholder="Search names, details, regulations" data-p="qp"><div class="chips" id="flt"></div><div id="items"></div></section>
-<section class="rep" id="report" aria-labelledby="rh"><div class="lh"><h2 id="rh" data-i="rep">For the Delegate report</h2><button class="pri" id="copy" data-i="copyi">Copy Incidents section</button></div>
+<section class="rep" id="report" aria-labelledby="rh"><div class="lh"><h2 id="rh" data-i="rep">For the Delegate report</h2><div class="sh"><button class="pri" id="copy" data-i="copyi">Copy Incidents section</button><button type="button" id="shr" data-i="shr" hidden>Share</button></div></div>
 <div class="checks" style="margin-top:8px"><label class="chk"><input type="checkbox" id="oname"><span data-i="on">Competitor names</span></label><label class="chk"><input type="checkbox" id="olink"><span data-i="ol">Regulation links</span></label><label class="chk"><input type="checkbox" id="otime"><span data-i="ot">Times</span></label></div>
 <div id="warns"></div><pre id="out" tabindex="0" aria-label="Report text preview" data-a="outa"></pre>
 <div id="flds"></div></section>
 </div></div>
 <section class="in" id="bk" style="width:100%" aria-labelledby="bkt"><h2 id="bkt" data-i="bk">Backup</h2><p class="hint" style="max-width:70ch;margin-top:6px" data-i="bkh">Puts every competition on this page into one file.</p>
-<div class="bkb"><button type="button" id="bks" data-i="bks">Back up to a file</button><button type="button" id="bkr" data-i="bkr">Restore from a file</button><input type="file" id="bkf" accept=".json,application/json" hidden></div><p class="hint" id="bkl" style="margin-top:8px"></p></section>
+<div class="bkb"><button type="button" id="bks" data-i="bks">Back up to a file</button><button type="button" id="bkr" data-i="bkr">Restore from a file</button><input type="file" id="bkf" accept=".json,.txt,application/json,text/plain" hidden></div><p class="hint" id="bkl" style="margin-top:8px"></p>
+<h3 data-i="sct">Send to another Delegate</h3><p class="hint" style="max-width:70ch" data-i="sch">Only the open competition, with its photos.</p><div class="bkb"><button type="button" id="shc" data-i="shc">Share this competition</button></div></section>
 <footer class="in" style="width:100%"><span data-i="f1">The WRC/WIC Feedback and Noteworthy headings match the WCA website form. Common Incidents is an extra section at the end. Regulations are from the</span> <a href="https://www.worldcubeassociation.org/regulations/">WCA Regulations</a> <span data-i="f2">version of April 1, 2026. This is not an official WCA tool.</span></footer>
 </main>
+<dialog id="pv" aria-label="Photo" data-a="ph"><img alt=""><div class="sh"><button type="button" id="pvc" data-i="close">Close</button><button type="button" id="pvs" data-i="shr">Share</button></div></dialog>
 <div id="toast" role="status" hidden><span></span><button hidden data-i="undo">Undo</button></div>
 <script>
 {
@@ -224,6 +233,30 @@ const T={"h1":["บันทึก incident","Incident log"],
 "prl":["โหลดใหม่","Reload"],
 "pnew":["ยังไม่มี WCA ID","No WCA ID yet"],
 "hm":["เมนู","Menu"],
+"ph":["รูป","Photo"],
+"pha":["แนบรูป","Add photos"],
+"phh":["รูปเก็บในเครื่องนี้และในไฟล์สำรอง ไม่ลงในข้อความรายงาน","Photos stay on this device and in backup files. They are not in the report text."],
+"ph0":["กำลังเตรียมรูป รอสักครู่","Preparing the photos. One moment"],
+"phx":["เพิ่มรูปไม่ได้ {0} รูป ไฟล์เปิดไม่ได้หรือที่เก็บเต็ม","Photos not added: {0}. The file cannot be opened, or storage is full"],
+"phm":["แนบได้ไม่เกิน {0} รูปต่อ incident","Limit for one incident: {0} photos"],
+"phr":["เอารูปออกแล้ว","Photo removed"],
+"phd":["เอารูป {0} ออก","Remove photo {0}"],
+"phg":["ไม่พบรูปในเครื่องนี้","Photo is not on this device"],
+"phb":["ไฟล์นี้ขาดรูป {0} รูป เพราะไม่พบในเครื่อง","Photos missing from the file, not found on this device: {0}"],
+"close":["ปิด","Close"],
+"shr":["แชร์","Share"],
+"sct":["ส่งให้ Delegate อีกคน","Send to another Delegate"],
+"sch":["ส่งเฉพาะงานที่เปิดอยู่ พร้อมรูป ไม่รวม incident ที่เลือก \"ส่ง WIC เอง\" หรือ \"เก็บไว้ดูเอง\" อีกคนเปิดด้วยปุ่ม \"กู้คืนจากไฟล์\" ไฟล์นี้ใช้แทนไฟล์สำรองไม่ได้","Only the open competition, with its photos. Incidents set to \"Send to WIC privately\" or \"Keep for myself\" are left out. The other Delegate opens it with \"Restore from a file\". It does not replace a backup."],
+"shc":["แชร์งานนี้","Share this competition"],
+"sh2":["ไฟล์พร้อมแล้ว กดแชร์อีกครั้ง","The file is ready. Press share again"],
+"hh":["incident ก่อนหน้าของผู้แข่งขัน","Earlier incidents of this competitor"],
+"h1n":["มี incident อื่นในงานนี้ {0} รายการ","Other incidents at this competition: {0}"],
+"hw":["เคยถูกตักเตือน","Already warned"],
+"hnm":["ตรงเฉพาะชื่อ อาจเป็นคนละคน","same name only, may be another person"],
+"hall":["ดูในรายการ","Show in the list"],
+"hb":["ประวัติ {0}","History {0}"],
+"hx":["เลิกกรอง {0}","Stop filtering by {0}"],
+"bk2":["กู้คืนรูป {0} รูป","Photos restored: {0}"],
 "mtl":["เพิ่มเติม: คำตัดสิน ข้อกฎ ปลายทาง","More: decision, regulations, where it goes"],
 "ms1":["มีคำตัดสินแล้ว","Decision written"],
 "ms2":["อีก {0} คน","+{0} competitors"],
@@ -331,7 +364,7 @@ const T={"h1":["บันทึก incident","Incident log"],
 "cad":["ล้างยอดทุกหัวข้อแล้ว","All counts cleared"],
 "ctd":["ล้างยอด {0} แล้ว","{0} cleared"],
 "bk":["สำรองข้อมูล", "Backup"],
-"bkh":["บันทึกทุกงานแข่งที่อยู่ในหน้านี้เป็นไฟล์เดียว ตอนกู้คืน ระบบจะเติมรายการที่ขาดและเก็บฉบับที่ใหม่กว่า โดยไม่ลบอะไรออก ถ้าเป็นไฟล์จาก Delegate อีกคนของงานเดียวกัน ระบบจะรวม incident และบวกยอดนับให้ เปิดไฟล์เดิมซ้ำยอดไม่เพิ่ม ไฟล์มีชื่อผู้แข่งขันและบันทึกลับของ WIC จึงควรเก็บในที่ปลอดภัย", "Puts every competition on this page into one file. Restoring adds what is missing, keeps the newer copy of each entry and deletes nothing. A file from another Delegate of the same competition is merged: incidents are put together and counts are added up, and opening the same file again adds nothing. The file has competitor names and private WIC notes, so keep it somewhere safe."],
+"bkh":["บันทึกทุกงานแข่งที่อยู่ในหน้านี้พร้อมรูปเป็นไฟล์เดียว ตอนกู้คืน ระบบจะเติมรายการที่ขาดและเก็บฉบับที่ใหม่กว่า โดยไม่ลบอะไรออก ถ้าเป็นไฟล์จาก Delegate อีกคนของงานเดียวกัน ระบบจะรวม incident และบวกยอดนับให้ เปิดไฟล์เดิมซ้ำยอดไม่เพิ่ม ไฟล์มีชื่อผู้แข่งขันและบันทึกลับของ WIC จึงควรเก็บในที่ปลอดภัย", "Puts every competition on this page, with photos, into one file. Restoring adds what is missing, keeps the newer copy of each entry and deletes nothing. A file from another Delegate of the same competition is merged: incidents are put together and counts are added up, and opening the same file again adds nothing. The file has competitor names and private WIC notes, so keep it somewhere safe."],
 "bks":["สร้างไฟล์สำรอง", "Back up to a file"],
 "bkr":["กู้คืนจากไฟล์", "Restore from a file"],
 "bkl":["สำรองล่าสุด {0}", "Last backup: {0}"],
@@ -397,7 +430,7 @@ const IN=['ลงรายงาน','In the report'],OUT=['ไม่ลงร�
 const DE=[['note','Noteworthy',IN],['common','Common incident',IN],['fb',['ขอ feedback','Needs feedback'],['ลงรายงาน ถาม WRC/WIC','In the report, asks WRC/WIC']],['wic',['ส่ง WIC เอง','Send to WIC privately'],OUT],['skip',['เก็บไว้ดูเอง','Keep for myself'],OUT]];
 const DN=Object.fromEntries(DE.map(d=>[d[0],d[1]]));
 const REGURL='https://www.worldcubeassociation.org/regulations/#';
-const blank=()=>({id:'',ev:'',rd:'',att:'',name:'',wid:'',grp:'',when:'',what:'',act:'',regs:[],dest:'note',wrc:true,wic:false,ask:'',open:false,topic:'',more:[]});
+const blank=()=>({id:'',ev:'',rd:'',att:'',name:'',wid:'',grp:'',when:'',what:'',act:'',regs:[],dest:'note',wrc:true,wic:false,ask:'',open:false,topic:'',more:[],pics:[]});
 /* subheadings of Common Incidents: these defaults, overridden by saved 'topic' documents */
 const TOP=[
 ['judge',"Judge's mistake",'JM',["Stopwatch didn't work",'Accidentally reveal','Lift up cover when competitor was not ready','Forgot to reset timer'],
@@ -417,8 +450,8 @@ const fresh=()=>({uid:null,items:{},dirty:{},cur:'',draft:null,opt:{name:true,li
 let L=fresh(),lsOK=true,d=blank(),flt='all',R=[],RT={},col=null,phase='wait',busy=false,rev=0,undo=null,tt,cmode='',retry,offl=false;
 const pushed={};
 const load=k=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&v.items?{...fresh(),...v,opt:{...fresh().opt,...v.opt}}:null}catch{return null}};
-let raw='';
-const keep=()=>{L.draft=d;const s=JSON.stringify(L);try{localStorage.setItem(KEY,s);raw=s;lsOK=true}catch{lsOK=false}};
+let raw='',shFile=null;
+const keep=()=>{L.draft=d;shFile=null;const s=JSON.stringify(L);try{localStorage.setItem(KEY,s);raw=s;lsOK=true}catch{lsOK=false}};
 /* The widget can open a new tab each time. A tab that comes back takes what another tab has saved since, or its next save would write over it */
 const catchUp=()=>{let s;try{s=localStorage.getItem(KEY)}catch{}if(!started||!s||s===raw||!lsOK)return;const v=load(KEY);if(!v||(v.uid||null)!==(L.uid||null))return;raw=s;L=v;d={...blank(),...L.draft};fill();render();counts(true)};
 for(const e of['storage','focus','pageshow'])addEventListener(e,()=>catchUp());
@@ -531,8 +564,12 @@ function render(){
   $('cnt').textContent=all.length?tr('n',all.length):'';
   $('q').hidden=$('flt').hidden=!all.length;
   $('flt').innerHTML=[['all',tr('all')],['open',tr('fu')],...DE.map(x=>[x[0],lx(x[1])])].filter(f=>f[0]==='all'||cnt(f[0])||flt===f[0]).map(f=>`<button data-f="${f[0]}" aria-pressed="${flt===f[0]}">${f[1]} ${cnt(f[0])}</button>`).join('');
-  const show=all.filter(i=>(flt==='all'||(flt==='open'?i.open:i.dest===flt))&&(!q||[who(i),i.what,i.act,i.ask,i.regs.join(' '),place(i)].join(' ').toLowerCase().includes(q))).reverse();
-  $('items').innerHTML=!all.length?`<p class="empty">${tr('emp')}</p>`:show.map(i=>`<article class="item"><div class="m"><span class="tag" data-t="${esc(i.dest)}">${esc((no[i.id]?no[i.id]+' ':'')+(i.dest==='common'&&topics().find(t=>t.key===i.topic)?.name||lx(DN[i.dest]||'')))}</span>${i.dest==='fb'?`<span>${[i.wrc&&'WRC',i.wic&&'WIC'].filter(Boolean).join(' + ')}</span>`:''}<span>${esc(new Date(i.at).toLocaleString(lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</span>${i.open?'<span style="color:var(--red);font-weight:600">'+tr('fu')+'</span>':''}</div><strong>${esc([place(i),who(i)].filter(Boolean).join(' · '))||tr('noev')}</strong><p>${esc(i.what)}</p>${i.act?`<p class="hint">${tr('dc')}: ${esc(i.act)}</p>`:''}${i.regs.length?`<p class="hint">${tr('rg')}: ${esc(i.regs.join(', '))}</p>`:''}<div class="b"><button data-edit="${esc(i.id)}">${tr('edit')}</button>${i.open?`<button data-done="${esc(i.id)}">${tr('done')}</button>`:''}<button data-del="${esc(i.id)}">${tr('del')}</button></div></article>`).join('')||`<p class="empty">${tr('nomatch')}</p>`;
+  if(per&&per.comp!==L.cur)per=null;
+  const pp=new Map(all.map(i=>[i,ppl(i)])),his=i=>all.filter(j=>j!==i&&meet(pp.get(i),pp.get(j))).length;
+  if(per)$('flt').insertAdjacentHTML('afterbegin',`<button data-nf aria-pressed="true" aria-label="${esc(tr('hx',per.name))}">${esc(per.name)} ×</button>`);
+  const show=all.filter(i=>(!per||meet(per.p,pp.get(i)))&&(flt==='all'||(flt==='open'?i.open:i.dest===flt))&&(!q||[who(i),i.what,i.act,i.ask,i.regs.join(' '),place(i)].join(' ').toLowerCase().includes(q))).reverse();
+  $('items').innerHTML=!all.length?`<p class="empty">${tr('emp')}</p>`:show.map(i=>`<article class="item"><div class="m"><span class="tag" data-t="${esc(i.dest)}">${esc((no[i.id]?no[i.id]+' ':'')+(i.dest==='common'&&topics().find(t=>t.key===i.topic)?.name||lx(DN[i.dest]||'')))}</span>${i.dest==='fb'?`<span>${[i.wrc&&'WRC',i.wic&&'WIC'].filter(Boolean).join(' + ')}</span>`:''}<span>${esc(new Date(i.at).toLocaleString(lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</span>${i.open?'<span style="color:var(--red);font-weight:600">'+tr('fu')+'</span>':''}</div><strong>${esc([place(i),who(i)].filter(Boolean).join(' · '))||tr('noev')}</strong><p>${esc(i.what)}</p>${i.act?`<p class="hint">${tr('dc')}: ${esc(i.act)}</p>`:''}${i.regs.length?`<p class="hint">${tr('rg')}: ${esc(i.regs.join(', '))}</p>`:''}${canPic&&i.pics.length?`<div class="pics">${picH(i.pics)}</div>`:''}<div class="b"><button data-edit="${esc(i.id)}">${tr('edit')}</button>${his(i)?`<button data-his="${esc(i.id)}">${tr('hb',his(i))}</button>`:''}${i.open?`<button data-done="${esc(i.id)}">${tr('done')}</button>`:''}<button data-del="${esc(i.id)}">${tr('del')}</button></div></article>`).join('')||`<p class="empty">${tr('nomatch')}</p>`;
+  hydrate();paintH();
   $('oname').checked=L.opt.name;$('olink').checked=L.opt.link;$('otime').checked=L.opt.time;
   $('out').textContent=B.text;
   const inRep=[...B.fb,...B.nt,...B.cm],nos=a=>a.map(i=>no[i.id]).join(', '),W=[];
@@ -542,10 +579,81 @@ function render(){
   if(nf.length)W.push(tr('w2',nos(nf)));
   if(op.length)W.push(tr('w3',nos(op)));if(em.length)W.push(tr('w4',nos(em)));if(th.length)W.push(tr('w5',nos(th)));
   $('warns').innerHTML=W.map(w=>`<p class="warn">${esc(w)}</p>`).join('');
-  const f=(k,l,v)=>`<div class="fld"><div><span class="hint">${l}</span><br><b>${esc(v)}</b></div><button data-copy="${k}">${tr('cp')}</button></div>`;
+  const f=(k,l,v)=>`<div class="fld"><div><span class="hint">${l}</span><br><b>${esc(v)}</b></div><div class="sh"><button data-copy="${k}">${tr('cp')}</button>${k==='mail'&&canShare?`<button data-share>${tr('shr')}</button>`:''}</div></div>`;
   $('flds').innerHTML=(B.wrc?f('wrc',tr('f3'),B.wrc):'')+(B.wic?f('wic',tr('f4'),B.wic):'')+(B.pv.length?f('mail',tr('f5'),tr('f6',B.pv.length)):'');
   $('fh').textContent=d.id?tr('h3'):tr('h2');$('fh').classList.toggle('new',!d.id);$('save').textContent=d.id?tr('sv2'):tr('sv');$('clear').textContent=d.id?tr('cancel'):tr('clr');
   topicChips();document.querySelectorAll('[data-topic]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.topic===d.topic));counts();status();
+}
+
+/* Other incidents of a competitor at the open competition. A WCA ID decides when both have one, else the name. per: the people that the list is narrowed to */
+let per=null;
+const nk=n=>flat(ROMAN(n.trim())),meet=(a,b)=>a.some(x=>b.some(y=>x.wid.trim()&&y.wid.trim()?x.wid.trim()===y.wid.trim():!!x.name.trim()&&nk(x.name)===nk(y.name)));
+const sure=(a,b)=>a.some(x=>x.wid.trim()&&b.some(y=>x.wid.trim()===y.wid.trim()));
+const narrow=i=>{per={comp:L.cur,p:ppl(i),name:ppl(i).map(m=>m.name.trim()||m.wid.trim()).filter(Boolean).join(', ')};flt='all';$('q').value='';render();$('list').scrollIntoView()};
+function paintH(){
+  const me=ppl(d),h=me.some(m=>m.name.trim()||m.wid.trim())?incs().filter(i=>i.id!==d.id&&meet(me,ppl(i))).reverse():[],cut=t=>t.length>90?t.slice(0,90)+'…':t;
+  $('hist').hidden=!h.length;
+  /* what was sent to the WIC privately is not shown here: others may see the screen */
+  $('hist').innerHTML=h.length?`<b>${tr('h1n',h.length)}</b>${h.some(i=>i.dest!=='wic'&&i.act.includes('Warning given.')&&sure(me,ppl(i)))?` <b style="color:var(--red)">${tr('hw')}</b>`:''}`+h.slice(0,3).map(i=>`<p>${esc(i.dest==='wic'?lx(DN.wic):[place(i),cut([i.what.trim(),i.act.trim()].filter(Boolean).join(' → '))].filter(Boolean).join(': ')||lx(DN[i.dest]))}${sure(me,ppl(i))?'':` <span class="hint">(${tr('hnm')})</span>`}</p>`).join('')+`<button type="button" id="hgo">${tr('hall')}</button>`:'';
+}
+/* Photos: made smaller, which also drops the place and time stored in the file, then kept in IndexedDB as id (photo) and t/id (thumbnail). An incident has only the ids. Off inside Claude, where only the text goes to the account */
+const PMAX=6,canPic=!window.claude&&!!window.indexedDB,canShare=!window.claude&&!!navigator.share,PU=new Map();let pdb,pwork=0,pshow='';
+const idb=()=>pdb??=new Promise((ok,no)=>{const q=indexedDB.open(KEY+'-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+/* iPhones can drop the connection while the page is in the background: open it again once */
+async function pdo(mode,f,again){
+  try{const t=(await idb()).transaction('p',mode),q=f(t.objectStore('p'));return await new Promise((ok,no)=>{t.oncomplete=()=>ok(q?.result);t.onabort=t.onerror=()=>no(t.error)})}
+  catch(e){pdb=null;if(again||e?.name==='QuotaExceededError')throw e;return pdo(mode,f,true)}
+}
+const getPic=id=>pdo('readonly',o=>o.get(id)),jpg=b=>new Blob([b],{type:'image/jpeg'});
+async function shrink(blob,max,q){
+  const u=URL.createObjectURL(blob),c=document.createElement('canvas');
+  try{const im=new Image();im.src=u;await im.decode();const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));
+    c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+    const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q));if(!b)throw 0;return await b.arrayBuffer()}
+  finally{URL.revokeObjectURL(u);c.width=c.height=0}
+}
+const putPic=async(id,full)=>{const th=await shrink(jpg(full),220,.75);await pdo('readwrite',o=>{o.put(full,id);o.put(th,'t/'+id)})};
+const picH=(a,rm)=>a.map((id,n)=>`<span class="pic"><button type="button" data-pic="${esc(id)}" aria-label="${tr('ph')} ${n+1}"><img data-th="${esc(id)}" alt=""></button>${rm?`<button type="button" data-rpic="${esc(id)}" aria-label="${tr('phd',n+1)}">×</button>`:''}</span>`).join('');
+function hydrate(){document.querySelectorAll('img[data-th]:not([src])').forEach(async e=>{const id=e.dataset.th;
+  try{if(!PU.has(id)){const b=await getPic('t/'+id);if(!b)throw 0;if(!PU.has(id))PU.set(id,URL.createObjectURL(jpg(b)))}e.src=PU.get(id)}catch{e.alt=tr('phg')}})}
+let picsWas;
+function paintPics(){$('pbar').hidden=!canPic;const k=lang+d.pics.join();if(!canPic||k===picsWas)return;picsWas=k;$('pics').innerHTML=picH(d.pics,true);hydrate()}
+const waitPic=()=>pwork>0&&(toast(tr('ph0')),true);
+$('padd').addEventListener('click',()=>d.pics.length>=PMAX?toast(tr('phm',PMAX)):$('pfile').click());
+$('pfile').addEventListener('change',async e=>{
+  const all=[...e.target.files],fs=all.slice(0,PMAX-d.pics.length);e.target.value='';if(!fs.length||waitPic())return;
+  let bad=0;pwork=1;$('padd').disabled=true;$('padd').textContent=tr('ph0');
+  for(const f of fs)try{const id=uidgen();await putPic(id,await shrink(f,1600,.82));d.pics=[...d.pics,id];keep();paintPics()}catch{bad++}
+  pwork=0;$('padd').disabled=false;$('padd').textContent=tr('pha');askKeep();
+  if(bad)toast(tr('phx',bad));else if(all.length>fs.length)toast(tr('phm',PMAX));
+});
+$('pics').addEventListener('click',e=>{const id=e.target.closest('button')?.dataset.rpic;if(!id)return;const o=d,was=d.pics;d.pics=was.filter(x=>x!==id);changed();toast(tr('phr'),()=>{if(d===o){d.pics=was;changed()}})});
+document.addEventListener('click',async e=>{const id=e.target.closest?.('[data-pic]')?.dataset.pic;if(!id)return;
+  let b;try{b=await getPic(id)}catch{}if(!b)return toast(tr('phg'));
+  pshow=b;const im=$('pv').querySelector('img');URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(jpg(b));im.alt=tr('ph');$('pv').showModal()});
+$('pvc').addEventListener('click',()=>$('pv').close());
+$('pv').addEventListener('click',e=>{if(e.target===$('pv'))$('pv').close()});
+/* Photos that no incident and no draft has any more, a day or older. The start of an id is the time it was made */
+async function sweep(){
+  const used=new Set([...Object.values(L.items).flatMap(v=>v.pics||[]),...(L.draft?.pics||[]),...d.pics]);
+  try{const ks=(await pdo('readonly',o=>o.getAllKeys())).filter(k=>{const id=String(k).replace(/^t\//,'');return!used.has(id)&&!(Date.now()-parseInt(id.slice(0,8),36)<864e5)});
+    if(ks.length)await pdo('readwrite',o=>{ks.forEach(k=>o.delete(k))})}catch{}
+}
+/* for a backup: the photos of these records as text. gone: how many are not on this device */
+async function packPics(items){
+  const photos={};let gone=0;if(canPic)for(const id of new Set(Object.values(items).flatMap(v=>v.pics||[]))){
+    try{const b=await getPic(id);if(!b)throw 0;photos[id]=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(jpg(b))})}catch{gone++}}
+  return{photos,gone};
+}
+/* takes in the photos that saved incidents name and this device does not have */
+async function unpackPics(ph){
+  let n=0;if(!canPic||!ph||typeof ph!=='object')return n;
+  try{const has=new Set(await pdo('readonly',o=>o.getAllKeys()));
+    for(const id of new Set(Object.values(L.items).flatMap(v=>v.pics||[]))){
+      const t=Object.hasOwn(ph,id)&&ph[id];if(has.has(id)||typeof t!=='string'||t.length>6e6)continue;
+      try{await putPic(id,Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer);n++}catch{}}
+  }catch{}
+  return n;
 }
 
 /* form */
@@ -617,7 +725,7 @@ for(const i of['cadd','cren','cdel'])$(i).addEventListener('click',()=>menu(fals
 $('comp').addEventListener('change',()=>menu(false));
 document.addEventListener('pointerdown',e=>{if(!HD.contains(e.target))menu(false)});
 function paint(){
-  paintEv();paintMo();
+  paintEv();paintMo();paintPics();paintH();
   for(const k of['dest','topic'])document.querySelectorAll(`[data-${k}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===(d[k]||'')));
   document.querySelectorAll('[data-pre]').forEach(b=>b.setAttribute('aria-pressed',d.what.includes(PRE[b.dataset.pre][1])));
   document.querySelectorAll('[data-act]').forEach(b=>b.setAttribute('aria-pressed',d.act.includes(ACT[b.dataset.act][1])));
@@ -633,9 +741,9 @@ function setLang(v){
   chips();people();topicChips();paint();render();lastBk();closeP();paintP();if($('rq').value)hits();
 }
 document.querySelector('.lang').addEventListener('click',e=>{const v=e.target.closest('button')?.dataset.lang;if(v){setLang(v);try{localStorage.setItem(KEY+'-lang',v)}catch{}}});
-function fill(){d.more=(d.more||[]).map(m=>({...m}));for(const e of texts)e.value=d[e.dataset.k]||'';$('name').fromList='';grpAuto=d.grp&&d.grp===groupOf()?d.grp:'';mo=!!(d.id||L.opt.mb);people();topicChips();paint()}
+function fill(){d.more=(d.more||[]).map(m=>({...m}));d.pics=d.pics||[];for(const e of texts)e.value=d[e.dataset.k]||'';$('name').fromList='';grpAuto=d.grp&&d.grp===groupOf()?d.grp:'';mo=!!(d.id||L.opt.mb);people();topicChips();paint()}
 const changed=()=>{paint();keep()};
-$('more').addEventListener('input',e=>{const{m,n}=e.target.dataset;if(m==='wid')e.target.value=e.target.value.toUpperCase();d.more[n][m]=e.target.value;keep()});
+$('more').addEventListener('input',e=>{const{m,n}=e.target.dataset;if(m==='wid')e.target.value=e.target.value.toUpperCase();d.more[n][m]=e.target.value;paintH();keep()});
 $('addp').addEventListener('click',()=>{d.more.push({name:'',wid:'',att:''});people();paintEv();keep();$('m-name-'+(d.more.length-1)).focus()});
 $('tabf').addEventListener('click',()=>{tab='f';counts(true)});$('tabq').addEventListener('click',()=>{tab='q';counts(true)});
 $('qe').addEventListener('click',()=>{ed=!ed;counts(true)});
@@ -675,7 +783,8 @@ $('log').addEventListener('click',e=>{
   for(const k of['ev','rd','att'])if(s[k]){d[k]=d[k]===s[k]?'':s[k];paintEv();autoGrp();return changed()}
   if(s.dest){d.dest=s.dest;return changed()}
   if(s.topic){d.topic=d.topic===s.topic?'':s.topic;return changed()}
-  if(s.rmp){d.more.splice(s.rmp,1);people();paintEv();return keep()}
+  if(s.rmp){d.more.splice(s.rmp,1);people();paintEv();paintH();return keep()}
+  if(b.id==='hgo')return narrow(d);
   if(s.pre||s.act){const p=(s.pre?PRE:ACT)[s.pre||s.act],k=s.pre?'what':'act',on=!d[k].includes(p[1]);toggleText(k,p[1]);
     if(on){addRegs(p[2]);if(p[3])d.dest=p[3];if(s.pre&&!d.topic)d.topic=PT[s.pre]||''}else d.regs=d.regs.filter(r=>!(p[2]||[]).includes(r));return changed()}
   if(s.rm){d.regs=d.regs.filter(r=>r!==s.rm);return changed()}
@@ -717,7 +826,8 @@ function toast(m,u){clearTimeout(tt);undo=u||null;$('toast').firstElementChild.t
 $('toast').lastElementChild.addEventListener('click',()=>{const u=undo;$('toast').hidden=true;u?.()});
 const newComp=(n,c)=>{const id=uidgen();put(id,{kind:'comp',name:n,at:new Date().toISOString(),...(c&&{wca:c.id,evs:c.evs})});L.cur=id;cmode=''};
 $('save').addEventListener('click',()=>{
-  if(d.dest==='common'){if(!d.what.trim()&&!d.act.trim()&&!d.ev&&!d.name.trim())return toast(tr('t11'))}
+  if(waitPic())return;
+  if(d.pics.length);else if(d.dest==='common'){if(!d.what.trim()&&!d.act.trim()&&!d.ev&&!d.name.trim())return toast(tr('t11'))}
   else if(!d.what.trim()&&!d.act.trim()){toast(tr('t1'));return $('what').focus()}
   needComp();
   const old=L.items[d.id],{id,when,...v}=d,ed=!!old;
@@ -727,11 +837,14 @@ $('save').addEventListener('click',()=>{
   d={...blank(),ev:ed?'':d.ev,rd:ed?'':d.rd};fill();commit();toast(ed?tr('t3'):tr('t4'));
   if(MQ.matches)$(ed?'list':'tabf').scrollIntoView();
 });
-$('clear').addEventListener('click',()=>{const o=d;d=blank();fill();keep();render();toast(tr('t5'),()=>{d=o;fill();keep();render()})});
+$('clear').addEventListener('click',()=>{if(waitPic())return;const o=d;d=blank();fill();keep();render();toast(tr('t5'),()=>{d=o;fill();keep();render()})});
 const remove=(ids,m)=>{const o=ids.map(i=>[i,L.items[i]]),c=L.cur;if(ids.includes(d.id)){d=blank();fill()}ids.forEach(i=>put(i,null));commit();toast(m,()=>{o.forEach(([i,v])=>put(i,v));L.cur=c;cmode='';commit()})};
 $('list').addEventListener('click',e=>{
   const s=e.target.closest('button')?.dataset;if(!s)return;
   if(s.f){flt=s.f;render()}
+  if('nf'in s){per=null;render()}
+  if(s.his)narrow(incs().find(i=>i.id===s.his));
+  if(s.edit&&waitPic())return;
   if(s.del)remove([s.del],tr('t6'));
   if(s.done){put(s.done,{...L.items[s.done],open:false});if(d.id===s.done){d.open=false;paint()}commit()}
   if(s.edit){const{kind,comp,at,upd,...v}=L.items[s.edit],prev=d;d={...blank(),...JSON.parse(JSON.stringify(v)),id:s.edit,when:toInput(at)};tab='f';fill();keep();render();$('log').scrollIntoView();
@@ -885,29 +998,49 @@ async function copy(t){
   $('out').textContent=t;const r=document.createRange();r.selectNodeContents($('out'));getSelection().removeAllRanges();getSelection().addRange(r);$('out').focus();toast(tr('t10'));
 }
 $('copy').addEventListener('click',()=>copy(B.text));
-$('flds').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.copy;if(k)copy(k==='mail'?B.mail():B[k])});
+$('flds').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.copy;if(k)copy(k==='mail'?B.mail():B[k]);if(e.target.closest('[data-share]'))shareText(B.mail())});
+/* share: the phone's own sheet. Closing it is not an error; when it cannot open, the text is copied instead */
+const shareText=t=>navigator.share({text:t}).catch(e=>{if(e?.name!=='AbortError')copy(t)});
+$('shr').hidden=!canShare;$('shr').addEventListener('click',()=>shareText(B.text));
+const down=(blob,name)=>{const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)};
+const canFile=f=>{try{return canShare&&!!navigator.canShare?.({files:[f]})}catch{return false}};
+$('pvs').addEventListener('click',()=>{const n=`incident-${toInput(new Date()).replace('T','-').replace(':','')}.jpg`,f=new File([pshow],n,{type:'image/jpeg'});
+  if(canFile(f))navigator.share({files:[f]}).catch(e=>{if(e?.name!=='AbortError')down(f,n)});else down(f,n)});
+/* One competition for another Delegate. A .txt name, since Chrome does not share .json files. Making the file can take longer than a press allows: then it is kept for the next press */
+$('shc').addEventListener('click',async()=>{
+  if(!L.items[L.cur])return toast(tr('bke'));
+  const items=Object.fromEntries(Object.entries(L.items).filter(([id,v])=>id===L.cur||v.kind==='topic'||v.comp===L.cur&&!['wic','skip'].includes(v.dest)));
+  const base=APP+'-'+(str(L.items[L.cur].wca)||toInput(new Date()).slice(0,10));let f=shFile,gone=0;
+  if(!f){const cur=L.cur,k=await packPics(items);gone=k.gone;f=new File([JSON.stringify({app:APP,v:1,at:new Date().toISOString(),cur,items,photos:k.photos})],base+'.txt',{type:'text/plain'})}
+  if(gone)toast(tr('phb',gone));
+  if(window.claude?.use){try{const s=await saver;if(!s)throw 0;await s.save({filename:base+'.json',data:await f.text()});toast(tr('bkd'))}catch(e){if(!['declined','rate_limited'].includes(e?.code))toast(tr('bkx'))}return}
+  if(!canFile(f)){down(f,base+'.json');return gone||toast(tr('bkd'))}
+  shFile=null;
+  try{await navigator.share({files:[f]})}catch(e){if(e?.name==='AbortError')return;if(e?.name==='NotAllowedError'&&!navigator.userActivation?.isActive){shFile=f;return toast(tr('sh2'))}down(f,base+'.json');toast(tr('bkd'))}
+});
 /* backup: every saved record in one JSON file */
 const APP='wca-incident-log',saver=window.claude?.use?.('downloads')?.catch?.(()=>null);
 const lastBk=()=>{$('bkl').textContent=L.bk?tr('bkl',new Date(L.bk).toLocaleString(lang==='th'?'th-TH':'en-GB',{dateStyle:'medium',timeStyle:'short'})):tr('bkn')};
 $('bks').addEventListener('click',async()=>{
   if(!Object.keys(L.items).length)return toast(tr('bke'));
-  const t=new Date(),data=JSON.stringify({app:APP,v:1,at:t.toISOString(),cur:L.cur,items:L.items}),filename=`${APP}-${toInput(t).replace('T','-').replace(':','')}.json`;
+  const{photos,gone}=await packPics(L.items);
+  const t=new Date(),data=JSON.stringify({app:APP,v:1,at:t.toISOString(),cur:L.cur,items:L.items,photos}),filename=`${APP}-${toInput(t).replace('T','-').replace(':','')}.json`;
   try{
     if(window.claude?.use){const s=await saver;if(!s)throw 0;await s.save({filename,data})}
-    else{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}
+    else down(new Blob([data],{type:'application/json'}),filename);
   }catch(e){return['declined','rate_limited'].includes(e?.code)?0:toast(tr('bkx'))}
-  L.bk=t.toISOString();keep();lastBk();toast(tr('bkd'));
+  L.bk=t.toISOString();keep();lastBk();toast(gone?tr('phb',gone):tr('bkd'));
 });
 /* A file can come from anywhere: take only known fields, each in its own type */
 const str=(v,n=2e4)=>typeof v==='string'?v.slice(0,n):'',num=v=>Number.isFinite(v)?Math.max(0,Math.floor(v)):0,ID=/^[a-z0-9][\w-]{0,99}$/i,isId=v=>typeof v==='string'&&ID.test(v),list=v=>Array.isArray(v)?v.slice(0,500):[];
 const iso=v=>{const t=new Date(typeof v==='string'?v:NaN);return isNaN(t)?new Date().toISOString():t.toISOString()};
 const clean={
   comp:v=>({name:str(v.name,300)||tr('t2'),at:iso(v.at),...(/^\w{1,100}$/.test(str(v.wca))&&{wca:v.wca,evs:evIds(v.evs)})}),
-  inc:v=>({...Object.fromEntries(['ev','rd','att','name','wid','grp','what','act','dest','ask','topic'].map(k=>[k,str(v[k])])),dest:Object.hasOwn(DN,v.dest)?v.dest:'note',regs:list(v.regs).filter(x=>typeof x==='string').map(x=>x.slice(0,40)),wrc:!!v.wrc,wic:!!v.wic,open:!!v.open,more:list(v.more).map(m=>({name:str(m?.name,300),wid:str(m?.wid,20),att:str(m?.att,20)})),comp:v.comp,at:iso(v.at)}),
+  inc:v=>({...Object.fromEntries(['ev','rd','att','name','wid','grp','what','act','dest','ask','topic'].map(k=>[k,str(v[k])])),dest:Object.hasOwn(DN,v.dest)?v.dest:'note',regs:list(v.regs).filter(x=>typeof x==='string').map(x=>x.slice(0,40)),wrc:!!v.wrc,wic:!!v.wic,open:!!v.open,pics:list(v.pics).filter(isId).slice(0,PMAX),more:list(v.more).map(m=>({name:str(m?.name,300),wid:str(m?.wid,20),att:str(m?.att,20)})),comp:v.comp,at:iso(v.at)}),
   tally:v=>num(v.n)&&str(v.text)&&isId(v.topic)?{comp:v.comp,topic:v.topic,text:str(v.text,500),n:num(v.n)}:null,
   topic:(v,id)=>isId(v.key)&&id==='topic-'+v.key?{v:num(v.v),key:v.key,name:str(v.name,200)||v.key,code:str(v.code,5)||'C',lines:list(v.lines).filter(x=>typeof x==='string'&&x).map(x=>x.slice(0,500)),ord:Number.isFinite(v.ord)?v.ord:99,hidden:!!v.hidden}:null,
   widget:v=>({comp:v.comp,seq:num(v.seq),counts:Object.fromEntries(Object.entries(v.counts||{}).filter(([k,n])=>k.includes('|')&&num(n)).map(([k,n])=>[k,num(n)])),clr:Object.fromEntries(Object.entries(v.clr||{}).filter(([k,n])=>isId(k)&&num(n)).map(([k,n])=>[k,num(n)]))})};
-function restore(text){
+async function restore(text){
   let f;try{f=JSON.parse(text)}catch{}
   if(f?.app!==APP||!f.items||typeof f.items!=='object')return toast(tr('bkb'));
   const inn={},was=[],cur=L.cur,now=Date.now();
@@ -923,9 +1056,9 @@ function restore(text){
     const o=L.items[id];if(o&&(o.kind!==v.kind||(o.upd||0)>=v.upd))continue;
     was.push([id,o]);put(id,v);L.items[id].upd=v.upd;
   }
-  if(!was.length)return toast(tr('bk0'));
+  if(!was.length){const n=await unpackPics(f.photos);if(n)render();return toast(n?tr('bk2',n):tr('bk0'))}
   if(!L.items[L.cur]&&L.items[f.cur]?.kind==='comp')L.cur=f.cur;
-  commit();counts(true);const into=[...new Set(Object.values(to))].map(i=>L.items[i].name).join(', ');
+  commit();counts(true);if(await unpackPics(f.photos))render();const into=[...new Set(Object.values(to))].map(i=>L.items[i].name).join(', ');
   toast(tr('bk1',was.length)+(into?' · '+tr('bkm',into):''),()=>{was.forEach(([id,o])=>{put(id,o||null);if(o)L.items[id].upd=o.upd});L.cur=cur;commit();counts(true)});
 }
 $('bkr').addEventListener('click',()=>$('bkf').click());
@@ -935,7 +1068,7 @@ fetch('regs.json').then(r=>r.json()).then(j=>{R=j;RT=Object.fromEntries(j);paint
 /* opens with no connection: only where the page is its own site, not inside Claude */
 if(!window.claude&&isSecureContext&&navigator.serviceWorker){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.ready.then(()=>{offl=true;status()})}
 let started=false;
-function start(h){if(started)return;started=true;L=load(KEY)||fresh();loadP();try{raw=localStorage.getItem(KEY)||''}catch{}d={...blank(),...(h?.d||L.draft)};if(h?.cur&&L.items[h.cur])L.cur=h.cur;let v='en';try{v=localStorage.getItem(KEY+'-lang')||v}catch{}if(h?.lang)v=h.lang;if(h?.tab)tab=h.tab;fold();chips();fill();setLang(v==='th'?'th':'en');connect();fromWidget()}
+function start(h){if(started)return;started=true;L=load(KEY)||fresh();loadP();try{raw=localStorage.getItem(KEY)||''}catch{}d={...blank(),...(h?.d||L.draft)};if(h?.cur&&L.items[h.cur])L.cur=h.cur;let v='en';try{v=localStorage.getItem(KEY+'-lang')||v}catch{}if(h?.lang)v=h.lang;if(h?.tab)tab=h.tab;fold();chips();fill();if(canPic&&raw&&load(KEY))sweep();setLang(v==='th'?'th':'en');connect();fromWidget()}
 window.claude?.hot?.snapshot?.(()=>({d,cur:L.cur,lang,tab}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
 }

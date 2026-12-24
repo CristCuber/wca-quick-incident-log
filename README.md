@@ -14,6 +14,12 @@ On a phone, the form shows the event, round, attempt, competitor and what happen
 
 Delegates of the same competition can put their logs together: one makes a backup and the other restores it. Incidents are merged and counts are added up, and restoring the same file again adds nothing.
 
+Up to 6 photos can be attached to an incident. They are made smaller (1600 px at most), which also removes the location stored in the file, and are kept in the browser. Backups include them; the report text does not. Photos that no incident uses any more are deleted after about a day.
+
+Share, on devices that have a share sheet, sends the report text to another app. Share this competition makes a file of the open competition for another Delegate, without the incidents set to "Send to WIC privately" or "Keep for myself"; it does not replace a backup.
+
+When a competitor already has other incidents at the open competition, the form lists them, and says so if a warning was given. People are matched by WCA ID. Where one is missing, the name is used and the line says that it may be another person.
+
 - `index.html`: the whole app, with no build step
 - `sw.js`: saves the page on the device, so that it opens with no connection after the first visit
 - `regs.json`: numbers and texts of the WCA Regulations and Guidelines, version of April 1, 2026
