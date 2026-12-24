@@ -554,14 +554,15 @@ function hits(){
 $('rq').addEventListener('input',hits);
 $('rq').addEventListener('keydown',e=>{if(e.key==='Escape'){e.target.value='';hits()}if(e.key!=='Enter')return;e.preventDefault();const f=$('hits').querySelector('[data-add]'),v=e.target.value.trim();if(f)f.click();else if(!R.length&&/^[0-9A-Z]{1,3}[0-9a-z]*\+*$/.test(v)){addRegs([v]);e.target.value='';hits();changed()}});
 
-/* Counts that the iPhone widget puts at the end of its link: #count-1-<session>-<number of the last tap>-<topic a-e, line, count>...
-   The widget sends its whole count each time. The page keeps what it has had from a session and adds only the difference, so opening a link twice adds nothing. Lines go by their place in TOP: add new ones at the end. */
+/* Counts that the iPhone widget puts at the end of its link: #count-1-<session>-<number of the last tap>-<topic a-e, line, count>...-z<topic><times it was cleared>...
+   The widget sends its whole count each time. The page keeps what it has had from a session and adds only the difference, so opening a link twice adds nothing. A topic cleared in the widget starts anew: what the page already has of it stays. Lines go by their place in TOP: add new ones at the end. */
 let ready=false;
 function fromWidget(to){
   if(location.hash==='#quick-count'&&!to){tab='q';return counts(true)}
-  const m=/^#count-1-([a-z0-9]{1,20})-([a-z0-9]{1,8})((?:-[a-e][0-9a-z][0-9a-z]{1,2})*)$/.exec(location.hash);if(!m)return;
+  const m=/^#count-1-([a-z0-9]{1,20})-([a-z0-9]{1,8})((?:-[a-e][0-9a-z][0-9a-z]{1,2})*)((?:-z[a-e][0-9a-z]{1,3})*)$/.exec(location.hash);if(!m)return;
   tab='q';counts(true);if(!ready)return;
-  const id='w-'+m[1],seq=parseInt(m[2],36),rec=L.items[id],old=rec&&L.items[rec.comp]?rec:null,now={};
+  const id='w-'+m[1],seq=parseInt(m[2],36),rec=L.items[id],old=rec&&L.items[rec.comp]?rec:null,now={},clr={};
+  for(const x of m[4].split('-').slice(1))clr[TOP['abcde'.indexOf(x[1])][0]]=parseInt(x.slice(2),36);
   for(const x of m[3].split('-').slice(1)){const t=TOP['abcde'.indexOf(x[0])],text=[...t[3],...t[4]][parseInt(x[1],36)],n=parseInt(x.slice(2),36);if(text&&n<1000)now[t[0]+'|'+text]=n}
   const all=Object.values(now).reduce((a,n)=>a+n,0),cs=comps(),bar=$('wbar');bar.hidden=true;
   if(old&&old.seq>=seq){if(L.cur!==old.comp){L.cur=old.comp;keep();render()}return toast(tr('ws'))}
@@ -569,9 +570,9 @@ function fromWidget(to){
   if(!old&&!to&&cs.length>1){bar.hidden=false;bar.innerHTML=`<strong>${esc(tr('wq',all))}</strong><div class="chips">${cs.map(([i,c])=>`<button type="button" data-w="${esc(i)}">${esc(c.name)}</button>`).join('')}</div>`;return}
   if(old||to)L.cur=old?old.comp:to;needComp();
   if(d.id&&L.items[d.id]?.comp!==L.cur){d=blank();fill()}
-  const had=old?.counts||{};
+  const had=Object.fromEntries(Object.entries(old?.counts||{}).filter(([k])=>{const t=k.split('|')[0];return(old.clr?.[t]||0)===(clr[t]||0)}));
   for(const k of new Set([...Object.keys(had),...Object.keys(now)])){const diff=(now[k]||0)-(had[k]||0),c=k.indexOf('|'),t=k.slice(0,c),x=k.slice(c+1);if(diff)setN(t,x,(L.items[tid(t,x)]?.n||0)+diff)}
-  put(id,{kind:'widget',comp:L.cur,seq,counts:now});commit();counts(true);toast(tr('wd',L.items[L.cur].name));
+  put(id,{kind:'widget',comp:L.cur,seq,counts:now,clr});commit();counts(true);toast(tr('wd',L.items[L.cur].name));
 }
 $('wbar').addEventListener('click',e=>{const w=e.target.closest('button')?.dataset.w;if(w)fromWidget(w)});
 addEventListener('hashchange',()=>fromWidget());
@@ -637,7 +638,7 @@ const clean={
   inc:v=>({...Object.fromEntries(['ev','rd','att','name','wid','grp','what','act','dest','ask','topic'].map(k=>[k,str(v[k])])),dest:Object.hasOwn(DN,v.dest)?v.dest:'note',regs:list(v.regs).filter(x=>typeof x==='string').map(x=>x.slice(0,40)),wrc:!!v.wrc,wic:!!v.wic,open:!!v.open,more:list(v.more).map(m=>({name:str(m?.name,300),wid:str(m?.wid,20),att:str(m?.att,20)})),comp:v.comp,at:iso(v.at)}),
   tally:v=>num(v.n)&&str(v.text)&&isId(v.topic)?{comp:v.comp,topic:v.topic,text:str(v.text,500),n:num(v.n)}:null,
   topic:(v,id)=>isId(v.key)&&id==='topic-'+v.key?{v:num(v.v),key:v.key,name:str(v.name,200)||v.key,code:str(v.code,5)||'C',lines:list(v.lines).filter(x=>typeof x==='string'&&x).map(x=>x.slice(0,500)),ord:Number.isFinite(v.ord)?v.ord:99,hidden:!!v.hidden}:null,
-  widget:v=>({comp:v.comp,seq:num(v.seq),counts:Object.fromEntries(Object.entries(v.counts||{}).filter(([k,n])=>k.includes('|')&&num(n)).map(([k,n])=>[k,num(n)]))})};
+  widget:v=>({comp:v.comp,seq:num(v.seq),counts:Object.fromEntries(Object.entries(v.counts||{}).filter(([k,n])=>k.includes('|')&&num(n)).map(([k,n])=>[k,num(n)])),clr:Object.fromEntries(Object.entries(v.clr||{}).filter(([k,n])=>isId(k)&&num(n)).map(([k,n])=>[k,num(n)]))})};
 function restore(text){
   let f;try{f=JSON.parse(text)}catch{}
   if(f?.app!==APP||!f.items||typeof f.items!=='object')return toast(tr('bkb'));
